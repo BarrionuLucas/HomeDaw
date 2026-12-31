@@ -32,6 +32,7 @@ set(FONTES_NUCLEO
     nucleo/KitSimples.cpp
     nucleo/LeitorDeMidi.cpp
     nucleo/MedidorDeLatencia.cpp
+    nucleo/Relatorio.cpp
     nucleo/Sequenciador.cpp)
 set(FONTES_PLACA
     placa/Escada.cpp
@@ -81,6 +82,7 @@ target_sources(testes PRIVATE
     testes/TesteMedidor.cpp
     testes/TestePlaca.cpp
     testes/TestePlugins.cpp
+    testes/TesteRelatorio.cpp
     testes/TesteSequenciador.cpp
     testes/TesteSonda.cpp
     testes/TesteTroca.cpp
@@ -89,6 +91,7 @@ target_sources(testes PRIVATE
     ${FONTES_PLUGINS}
     ${FONTES_SONDA})
 homedaw_configurar(testes)
+target_compile_definitions(testes PRIVATE HOMEDAW_EXEMPLOS="${CMAKE_CURRENT_SOURCE_DIR}/testes/exemplos")
 add_test(NAME testes COMMAND testes)
 set_tests_properties(testes PROPERTIES TIMEOUT 600)
 

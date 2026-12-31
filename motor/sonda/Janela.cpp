@@ -201,8 +201,17 @@ void Janela::montar()
     botao (botaoProcurar, "Procurar plugins", [this] { procurarPlugins(); });
     botao (botaoJanela, "Abrir janela", [this]
     {
+        const auto antes = hospedeiro.aberturasDaJanela();
+
         if (const auto r = hospedeiro.abrirJanela(); r.failed())
+        {
             avisoDaBateria.setText (explicar (r.getErrorMessage()), juce::dontSendNotification);
+        }
+        else if (hospedeiro.aberturasDaJanela() > antes) // trazer para a frente nao conta
+        {
+            ++historico.janelas[hospedeiro.nome()];
+            salvarHistorico();
+        }
     });
     botao (botaoGroove, "Tocar groove", [this] { tocar (grooveEmbutido()); });
     botao (botaoMidi, "Carregar .mid", [this] { carregarMidi(); });
@@ -219,11 +228,11 @@ void Janela::montar()
     botao (botaoTeste, "Teste de 10 minutos", [this]
     {
         if (teste)
-            terminarTeste ("interrompido");
+            terminarTeste (testeInterrompido);
         else
             comecarTeste();
     });
-    botao (botaoRelatorio, "Salvar relatório", [] {});
+    botao (botaoRelatorio, "Salvar relatório", [this] { salvarRelatorio(); });
 
     escolhaCaminho.addItemList ({ u ("automático"), "asio", "exclusivo", "compartilhado" }, 1);
     escolhaCaminho.setSelectedId (1, juce::dontSendNotification);
@@ -252,8 +261,8 @@ void Janela::montar()
     addAndMakeVisible (ouvirJunto);
 
     for (auto* l : { &dadosDaPlaca, &avisoDaPlaca, &contadorDeFalhas, &tempoDeFalhas, &avisoDaBateria,
-                     &avisoDaGravacao, &resultadoDaMedida, &resultadoDoTeste, &faltaNaPlaca, &faltaNaBateria,
-                     &faltaNaGravacao, &faltaNosTestes })
+                     &avisoDaGravacao, &resultadoDaMedida, &resultadoDoTeste, &resultadoDoRelatorio, &faltaNaPlaca,
+                     &faltaNaBateria, &faltaNaGravacao, &faltaNosTestes })
     {
         l->setMinimumHorizontalScale (0.8f);
         addAndMakeVisible (l);
@@ -376,6 +385,7 @@ void Janela::resized()
         coloca (a, botaoMedir, 160);
         coloca (a, botaoTeste, 180);
         coloca (a, botaoRelatorio, 160);
+        resultadoDoRelatorio.setBounds (a);
         resultadoDaMedida.setBounds (linha (r, 20));
         resultadoDoTeste.setBounds (linha (r, 20));
         faltaNosTestes.setBounds (linha (r, 20));
@@ -636,12 +646,22 @@ void Janela::medir()
 
 void Janela::comecarTeste()
 {
+    const auto aberta = placa.aberta();
+
+    if (! aberta)
+        return;
+
     if (! som.tocando())
         som.tocar (true);
 
     detector.zerar();
     falhasDesde = juce::Time::getMillisecondCounter();
-    teste = Teste { falhasDesde };
+    teste = Teste { falhasDesde, {} };
+    teste->registro.quando = juce::Time::getCurrentTime();
+    teste->registro.placa = aberta->nome;
+    teste->registro.caminho = nomeDoCaminho (aberta->caminho);
+    teste->registro.bloco = aberta->bloco;
+    teste->registro.instrumento = hospedeiro.carregado() ? hospedeiro.nome() : juce::String ("kit simples");
     resultadoDoTeste.setText ({}, juce::dontSendNotification);
     atualizarTela();
 }
@@ -653,6 +673,18 @@ void Janela::terminarTeste (const juce::String& motivo)
 
     const auto durou = juce::Time::getMillisecondCounter() - teste->comeco;
     const auto falhas = detector.falhas();
+    const auto tempos = detector.tempos();
+
+    auto registro = teste->registro;
+    registro.segundos = (int) (durou / 1000);
+    registro.falhas = falhas;
+    registro.media = tempos.media;
+    registro.p99 = tempos.p99;
+    registro.pior = tempos.maximo;
+    registro.motivo = motivo;
+    historico.acrescentar (std::move (registro));
+    salvarHistorico();
+
     teste.reset();
     som.tocar (false);
 
@@ -670,7 +702,7 @@ void Janela::placaSumiu (const juce::String& nome, const juce::String& motivo)
     if (gravador.gravando())
         pararDeGravar();
 
-    terminarTeste (u ("a placa sumiu"));
+    terminarTeste (testeSemPlaca);
     medicao.cancelar (u ("a placa sumiu"));
     som.tocar (false);
     avisoDaPlaca.setText (nome + " sumiu: " + motivo, juce::dontSendNotification);
@@ -719,6 +751,20 @@ void Janela::timerCallback()
             if (r.erro.isEmpty() && ultimaAberta)
             {
                 medidaPara = { nomeDoCaminho (ultimaAberta->caminho), ultimaAberta->bloco };
+
+                RegistroDeMedida registro;
+                registro.quando = juce::Time::getCurrentTime();
+                registro.placa = ultimaAberta->nome;
+                registro.caminho = medidaPara->first;
+                registro.bloco = medidaPara->second;
+                registro.mediana = r.amostras;
+                registro.variacao = r.variacao;
+
+                for (const auto& m : r.medidas)
+                    registro.medidas.push_back (m.amostras);
+
+                historico.acrescentar (std::move (registro));
+                salvarHistorico();
                 resultadoDaMedida.setText (u ("latência medida: ") + juce::String (r.amostras) + " amostras ("
                                                + emMs (r.amostras) + u ("), variação ")
                                                + juce::String (r.variacao),
@@ -808,7 +854,7 @@ void Janela::atualizarTela()
     botaoMedir.setEnabled (pronta && ! gravando && ! testando && ! medindo);
     botaoTeste.setButtonText (testando ? u ("Parar o teste") : u ("Teste de 10 minutos"));
     botaoTeste.setEnabled (testando || (pronta && ! gravando && ! medindo && ! carregando));
-    botaoRelatorio.setEnabled (false);
+    botaoRelatorio.setEnabled (! testando && ! medindo && ! carregando);
 
     // Para cada botao apagado, uma frase curta dizendo o que falta.
     const auto frase = [] (juce::Label& l, const juce::StringArray& partes)
@@ -916,6 +962,69 @@ void Janela::passoDoAutoteste (std::uint32_t agora)
                          + " falha(s)");
 }
 
+void Janela::salvarHistorico() const
+{
+    if (opcoes.pastaDeDados != juce::File())
+        historico.salvar (opcoes.pastaDeDados.getChildFile ("resultados.xml"));
+}
+
+DadosDoRelatorio Janela::dadosDoRelatorio() const
+{
+    DadosDoRelatorio d;
+    d.quando = juce::Time::getCurrentTime();
+    d.sonda = HOMEDAW_VERSAO;
+    d.juce = juce::SystemStats::getJUCEVersion();
+    d.sistema = juce::SystemStats::getOperatingSystemName()
+                + (juce::SystemStats::isOperatingSystem64Bit() ? " 64 bits" : " 32 bits");
+    d.processador = juce::SystemStats::getCpuModel();
+    d.nucleos = juce::SystemStats::getNumPhysicalCpus();
+    d.memoriaEmMb = juce::SystemStats::getMemorySizeInMegabytes();
+
+    // A ultima que abriu, mesmo que tenha sumido depois.
+    d.placa = ultimaAberta ? ultimaAberta->nome : escolhaPlaca.getText();
+
+    if (ultimaAberta)
+    {
+        d.caminho = nomeDoCaminho (ultimaAberta->caminho);
+        d.taxa = juce::roundToInt (ultimaAberta->taxa);
+        d.bloco = ultimaAberta->bloco;
+        d.bits = ultimaAberta->bits;
+        d.latenciaInformada = ultimaAberta->latenciaEntrada + ultimaAberta->latenciaSaida;
+        d.taxas = ultimaAberta->taxas;
+        d.blocos = ultimaAberta->blocos;
+    }
+
+    for (const auto& t : tentativas)
+        d.tentativas.push_back ({ nomeDoCaminho (t.caminho), t.nome, t.motivo });
+
+    if (hospedeiro.carregado())
+    {
+        d.plugin = hospedeiro.nome();
+        d.versaoDoPlugin = hospedeiro.versao();
+        d.saidasDoPlugin = hospedeiro.saidasEstereo();
+    }
+
+    d.historico = historico;
+    return d;
+}
+
+void Janela::salvarRelatorio()
+{
+    const auto dados = dadosDoRelatorio();
+    const auto texto = textoDoRelatorio (
+        dados, juce::File::getSpecialLocation (juce::File::userHomeDirectory).getFullPathName(),
+        juce::SystemStats::getLogonName());
+    const auto arquivo = opcoes.pastaDeRelatorios.getChildFile (
+        dados.quando.formatted ("relatorio-%Y-%m-%d-%H%M.txt"));
+
+    const auto salvou = arquivo.getParentDirectory().createDirectory().wasOk() && arquivo.replaceWithText (texto);
+
+    resultadoDoRelatorio.setText (salvou ? u ("salvo em Documentos, pasta HomeDaw: ")
+                                               + nomeDoVeredito (julgar (dados).veredito)
+                                         : u ("não foi possível salvar o relatório"),
+                                  juce::dontSendNotification);
+}
+
 void Janela::restaurar()
 {
     if (opcoes.pastaDeDados == juce::File())
@@ -925,6 +1034,7 @@ void Janela::restaurar()
     }
 
     lista = ListaDePlugins::ler (opcoes.pastaDeDados.getChildFile ("plugins.xml"));
+    historico = Historico::ler (opcoes.pastaDeDados.getChildFile ("resultados.xml"));
     ajustes = Ajustes::ler (opcoes.pastaDeDados.getChildFile ("sonda.xml"));
 
     for (int i = 0; i < (int) placas.size(); ++i)

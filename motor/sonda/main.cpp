@@ -77,6 +77,8 @@ public:
                                               .getChildFile ("HomeDaw");
         opcoes.pastaDeGravacoes = autoteste ? juce::File::getSpecialLocation (juce::File::tempDirectory)
                                             : documentos.getChildFile ("sonda");
+        opcoes.pastaDeRelatorios = autoteste ? juce::File::getSpecialLocation (juce::File::tempDirectory)
+                                             : documentos;
 
         auto janela = std::make_unique<homedaw::Janela> (autoteste ? placaDeMentira() : homedaw::tiposDoSistema(),
                                                         opcoes);

@@ -1,0 +1,27 @@
+HomeDaw Sonda, relatório de 31/12/2026 19:30
+
+Programa
+  sonda 0.1.0, JUCE v9.0.7
+  Windows 11 64 bits
+  Processador de Exemplo (6 núcleos), 16 GB de memória
+
+Placa
+  M-Audio Fast Track
+  aberta em exclusivo, 48000 Hz, bloco 256, 24 bits
+  taxas oferecidas: 44100, 48000
+  blocos oferecidos: 128, 256, 512
+  latência informada: 720 amostras (15,0 ms)
+  asio (ASIO4ALL): a placa não oferece 48000 Hz
+  exclusivo (Microfone (Fast Track)): abriu
+
+Latência medida
+  31/12/2026 19:12, M-Audio Fast Track, exclusivo, bloco 256: 702, 703, 702, 704, 702; mediana 702 (14,6 ms), variação 2
+
+Plugin
+  Kontakt 8 8.1.0, 16 saída(s) estéreo, janela aberta 11 vez(es)
+
+Testes de 10 minutos
+  31/12/2026 19:00, M-Audio Fast Track, exclusivo, bloco 256, kit simples: 10:00, 0 falha(s); processamento média 0,21 ms, 99% 0,35 ms, pior 0,90 ms
+  31/12/2026 19:14, M-Audio Fast Track, exclusivo, bloco 256, Kontakt 8: 10:00, 0 falha(s); processamento média 1,10 ms, 99% 1,80 ms, pior 2,45 ms
+
+PASSOU: exclusivo, 48 kHz, 10 minutos sem falhas e latência variando 2 amostra(s).

@@ -4,6 +4,7 @@
 
 #include "nucleo/DetectorDeFalhas.h"
 #include "nucleo/Gravador.h"
+#include "nucleo/Relatorio.h"
 #include "placa/Placa.h"
 #include "plugins/Hospedeiro.h"
 #include "plugins/Procura.h"
@@ -42,8 +43,9 @@ class Janela final : public juce::Component,
 public:
     struct Opcoes
     {
-        juce::File pastaDeDados;     // sonda.xml e plugins.xml; vazia: nao le nem grava
+        juce::File pastaDeDados;     // sonda.xml, plugins.xml e resultados.xml; vazia: nao le nem grava
         juce::File pastaDeGravacoes;
+        juce::File pastaDeRelatorios;
     };
 
     static constexpr int largura = 900;
@@ -65,6 +67,7 @@ private:
     struct Teste
     {
         std::uint32_t comeco = 0;
+        RegistroDeTeste registro; // com o que o teste comecou; o resto entra no fim
     };
 
     void timerCallback() override;
@@ -87,6 +90,9 @@ private:
     void medir();
     void comecarTeste();
     void terminarTeste (const juce::String& motivo);
+    DadosDoRelatorio dadosDoRelatorio() const;
+    void salvarRelatorio();
+    void salvarHistorico() const;
     void atualizarTela();
     int latencia (bool& medida) const;
     void passoDoAutoteste (std::uint32_t agora);
@@ -108,6 +114,7 @@ private:
     std::unique_ptr<Busca> busca;
     Musica musica, midiCarregado;
     Ajustes ajustes;
+    Historico historico; // testes e medidas, inclusive de antes de fechar o programa
 
     // O que se sabe da ultima placa aberta e da ultima medida (o relatorio usa).
     std::vector<Tentativa> tentativas;
@@ -131,8 +138,8 @@ private:
     juce::ToggleButton tentarDeNovo, ouvirJunto;
 
     juce::Label dadosDaPlaca, avisoDaPlaca, contadorDeFalhas, tempoDeFalhas, avisoDaBateria,
-        avisoDaGravacao, resultadoDaMedida, resultadoDoTeste, faltaNaPlaca, faltaNaBateria, faltaNaGravacao,
-        faltaNosTestes;
+        avisoDaGravacao, resultadoDaMedida, resultadoDoTeste, resultadoDoRelatorio, faltaNaPlaca, faltaNaBateria,
+        faltaNaGravacao, faltaNosTestes;
 
     Medidor medidorEntrada1, medidorEntrada2, medidorSaida;
     std::array<Medidor, Som::medidoresDoPlugin> medidoresDoPlugin;
