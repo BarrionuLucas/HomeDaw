@@ -14,7 +14,7 @@ As etapas 1 e 2 estão detalhadas por inteiro. As seguintes dependem do que o te
 - [x] 1.6 Hospedar plugins **[R]**
 - [x] 1.7 Janela da sonda
 - [x] 1.8 Relatório em texto
-- [ ] 1.9 Pacote para Windows
+- [x] 1.9 Pacote para Windows
 - [ ] **Aceite do dono na Fast Track**
 
 ## Etapa 2: gravar a primeira música ([especificação](docs/etapas/etapa-2.md))
