@@ -39,6 +39,8 @@
 
 ## 3.5 Kontakt no canal de bateria [R]
 
+**Mensagens:** `procurarPlugins`, `abrirJanela`, `fecharJanela`, `salvarEstado`, `pluginMudou`, `progresso`.
+
 - No canal, escolher entre kit simples e um plugin da lista. `procurarPlugins`, `abrirJanela` e `salvarEstado` já estão no [contrato](../contrato.md).
 - Salvar o estado do plugin ao fechar a janela, ao salvar o projeto e ao trocar de plugin. Se `mudou` for falso, não crie arquivo novo.
 - Plugin faltando: o canal mostra o nome dele e "não está neste computador". Oferecer o kit simples só para ouvir, sem apagar os dados do plugin.

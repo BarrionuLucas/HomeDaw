@@ -54,6 +54,8 @@ Pico real: 4 vezes a taxa, com `juce::dsp::Oversampling`, e o maior valor absolu
 
 ## 5.6 Exportar [R]
 
+**Mensagens:** `exportar`, `cancelar`, `progresso`.
+
 - WAV de 16 ou 24 bits, do começo ao fim ou só a seleção. Com 16 bits, some dither.
 - Fora do tempo real, com a placa parada: `releaseResources()`, `setNonRealtime (true)`, `prepareToPlay()` em cada plugin; processar; voltar ao normal na ordem inversa.
 - Terminar quando a música acabar e o som cair abaixo de −90 dBFS por 1 s, com limite de 30 s: alguns plugins dizem ter cauda infinita.

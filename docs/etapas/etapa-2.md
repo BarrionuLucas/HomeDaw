@@ -38,6 +38,8 @@ Versões: Kotlin 2.5.0, Compose Multiplatform 1.13.0, JDK 21, `kotlinx.serializa
 
 **Arquivos:** `motor/motor/main.cpp`, `motor/conversa/Conversa.h/.cpp`
 
+**Mensagens:** `pronto`, `ping`, `sair`, `listarPlacas`, `abrirPlaca`, `fecharPlaca`, `placaSumiu`, `placaVoltou`, `erro`.
+
 - Antes de tudo, guarde o stdout original para a conversa e mande o resto para o stderr. Plugins que usam `printf` estragariam o protocolo. No Windows, ponha stdin e stdout em modo binário.
 - Uma thread lê o stdin linha a linha. `ping` ela mesma responde. O resto vai para a thread principal com `MessageManager::callAsync`.
 - Escrita: uma fila e uma thread que escreve. A thread de áudio nunca escreve; ela deixa números em atômicos, e um timer de 30 Hz na principal monta `posicao` e `medidores`.
@@ -86,6 +88,8 @@ Versões: Kotlin 2.5.0, Compose Multiplatform 1.13.0, JDK 21, `kotlinx.serializa
 
 **Arquivos:** `motor/nucleo/Partitura.h/.cpp`, `motor/grafo/*.h/.cpp`, `motor/motor/Motor.h/.cpp`, `motor/nucleo/Transporte.h/.cpp`, `motor/nucleo/LeitorDeClipes.h/.cpp`
 
+**Mensagens:** `aplicarProjeto`, `tocar`, `parar`, `posicionar`, `repetir`, `nivel`, `posicao`, `medidores`, `falhas`.
+
 **Dentro de cada bloco, nesta ordem:** `ScopedNoDenormals`; comandos do transporte; copiar a entrada para o gravador; grafo; click; copiar para a saída; detector.
 
 **Grafo**, com `juce::AudioProcessorGraph`:
@@ -127,6 +131,8 @@ Versões: Kotlin 2.5.0, Compose Multiplatform 1.13.0, JDK 21, `kotlinx.serializa
 ## 2.6 Gravar com contagem e latência compensada [R]
 
 **Arquivos:** `motor/motor/Gravacao.h/.cpp`
+
+**Mensagens:** `gravar`, `takePronto`, `medirLatencia`.
 
 - `gravar` com `contagem: 1` começa um compasso antes, em posição negativa: só o click toca. A gravação já corre desde ali.
 - Conta da posição, por bloco: o som que sai agora foi pedido na posição `p`, mas o grafo o atrasou em `g` amostras, e a placa leva `l` para sair e voltar. Então o que entra agora corresponde à posição `p - g - l`.
