@@ -1,0 +1,84 @@
+HomeDaw Sonda 0.1
+=================
+
+A sonda é o programa de teste do HomeDaw. Ela serve para saber, antes de o
+resto existir, se a placa de som e os plugins funcionam no seu computador.
+
+O programa ainda não foi testado em Windows, com Kontakt nem com placa de
+verdade. O teste abaixo é o primeiro.
+
+Onde as coisas ficam
+--------------------
+Relatório:    Documentos\HomeDaw\relatorio-AAAA-MM-DD-HHMM.txt
+Gravações:    Documentos\HomeDaw\sonda
+Ajustes:      %APPDATA%\HomeDaw
+
+O programa não se instala e não usa a internet. O relatório não leva o seu
+nome de usuário nem caminhos de pastas pessoais.
+
+Antes de começar
+----------------
+- Ligue a placa direto no computador, sem hub.
+- Para medir a latência você vai precisar de um cabo ligando uma saída da
+  placa a uma entrada.
+- Para se ouvir ao gravar, use o monitor direto da placa: a sonda não manda a
+  entrada para a saída, para não dar microfonia.
+
+Roteiro (computador com a Fast Track)
+-------------------------------------
+ 1. Extraia o zip e abra o HomeDaw-sonda.exe. Se o Windows avisar, clique em
+    "Mais informações" e "Executar assim mesmo". Se o Smart App Control
+    bloquear, pare e avise.
+
+ 2. Escolha a placa e clique em Abrir.
+    PASSA: aparece "exclusivo", 48000.
+
+ 3. Com o "Kit simples", clique em Tocar groove e em Teste de 10 minutos.
+    PASSA: zero falhas.
+
+ 4. Clique em Procurar plugins, escolha o Kontakt, clique em Abrir janela e
+    carregue o Modern Drummer. Clique em Tocar groove e em Teste de 10
+    minutos.
+    PASSA: zero falhas.
+
+ 5. Abra e feche a janela do Kontakt 10 vezes.
+    PASSA: nada trava.
+
+ 6. No Kontakt, mande o bumbo e a caixa para saídas diferentes.
+    PASSA: os medidores mostram os dois separados.
+
+ 7. Feche e abra a sonda.
+    PASSA: o kit volta sozinho.
+
+ 8. Ligue a saída na entrada com o cabo e clique em Medir latência.
+    PASSA: variação menor que 48 amostras (1 ms).
+
+ 9. Clique em Gravar por cima, toque guitarra junto com o groove e clique em
+    Parar gravação. Marque Ouvir junto e clique em Tocar groove.
+    PASSA: a guitarra soa junto com o groove.
+
+10. Clique em Salvar relatório e mande o arquivo.
+    PASSA: a última linha diz PASSOU, sem ressalva.
+    Se disser INCOMPLETO, faltou o teste de 10 minutos com a mesma placa, o
+    mesmo caminho e o mesmo bloco: repita o passo 3 ou 4.
+
+11. Por último, comece uma gravação e tire o cabo USB da placa.
+    PASSA: em até 5 segundos a sonda avisa que a placa sumiu, e o arquivo
+    gravado toca até ali. Ligando de volta, ela avisa que a placa voltou.
+    Faça com o caminho "exclusivo" e com o "compartilhado" (escolha o caminho
+    e clique em Abrir antes de gravar).
+
+Donos da Teyun Q-26 e da SSL 2
+------------------------------
+Façam os passos 1, 2, 3, 8, 10 e 11. No passo 2, o esperado na SSL 2 é "asio".
+
+Na SSL 2, deixe antes a placa em 44100 nas configurações de som do Windows,
+para ver que ela abre em "asio" e continua aberta, e no passo 11 tire o cabo
+também com o caminho "asio".
+
+Se algo falhar
+--------------
+- Falhou com o kit simples também: o problema é a placa. Tente o bloco 512 e o
+  caminho "compartilhado", e anote o que aconteceu.
+- Falhou só com o Kontakt: compare com o AudioPluginHost, programa de exemplo
+  do JUCE. Se ele também falhar, o problema não é do HomeDaw.

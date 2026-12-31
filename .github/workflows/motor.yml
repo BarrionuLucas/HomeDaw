@@ -35,3 +35,30 @@ jobs:
 
       - name: Testar
         run: xvfb-run -a ctest --test-dir build --output-on-failure
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configurar
+        run: cmake -S motor -B build -A x64
+
+      - name: Compilar
+        run: cmake --build build --config Release --parallel
+
+      - name: Testar
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Juntar o pacote da sonda
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory pacote | Out-Null
+          Copy-Item build/sonda_artefacts/Release/HomeDaw-sonda.exe, LICENSE, licencas/AVISOS.txt, empacotar/sonda/LEIA-ME.txt -Destination pacote
+
+      # O GitHub entrega o artefato como HomeDaw-sonda.zip.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: HomeDaw-sonda
+          path: pacote
+          if-no-files-found: error
