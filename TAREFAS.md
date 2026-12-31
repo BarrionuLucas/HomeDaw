@@ -10,7 +10,7 @@ As etapas 1 e 2 estão detalhadas por inteiro. As seguintes dependem do que o te
 - [x] 1.2 Sequenciador e kit simples **[R]**
 - [x] 1.3 Gravador que sobrevive a uma queda **[R]**
 - [x] 1.4 Detector de falhas e medidor de latência
-- [ ] 1.5 Placa de som, com a escada de caminhos **[R]**
+- [x] 1.5 Placa de som, com a escada de caminhos **[R]**
 - [ ] 1.6 Hospedar plugins **[R]**
 - [ ] 1.7 Janela da sonda
 - [ ] 1.8 Relatório em texto

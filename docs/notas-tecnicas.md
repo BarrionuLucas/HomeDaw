@@ -10,6 +10,15 @@ Marcas: **[código]** lido no JUCE, **[oficial]** página do fabricante ou autor
 - `AudioDeviceManager` pula sozinho para o dispositivo padrão quando a placa some. Abrir `AudioIODeviceType` direto, parar e salvar o take. [código]
 - Trocar o tipo de driver pelo `AudioDeviceManager` pausa 1,5 s. [código]
 - No exclusivo, entrada e saída com tamanhos de bloco diferentes dão erro. [código]
+- No exclusivo, abrir pode falhar com "buffer size mismatch": tentar o bloco seguinte. [código]
+- Os tipos ASIO e WASAPI do JUCE nunca chamam `audioDeviceError`. [código]
+- Sem o cabo, o WASAPI pode não parar nada: no exclusivo o callback passa a vir uma vez por segundo, e no compartilhado dispara sem esperar. Por isso a `Placa` olha também a lista do Windows, o ritmo e o silêncio. [código]
+- O driver ASIO continua na lista sem o aparelho. O construtor não reclama: o objeto nasce sem taxas, e o erro sai no `open()`. [código]
+- O driver ASIO reinicia sozinho (fecha, abre e começa de novo) quando o painel dele muda o bloco ou a taxa. [código]
+- Ele também pode pedir isso logo depois de abrir, ao trocar de 44.100 para 48.000: o JUCE agenda o reinício para 500 ms depois e não cancela no fim do `open()`. [código]
+- Nomes repetidos ganham " (2)" no JUCE [código]; em outra porta USB, o Windows põe "2- " na frente do nome do aparelho [inferência]. Comparar sem esses números.
+- `scanForDevices()` do WASAPI relê a lista do Windows. `abrir`, `fechar` e `vigiar` só na thread de mensagens do JUCE. [código]
+- `juce::String (const char*)` só aceita ASCII: texto com acento usa `juce::String::fromUTF8`, e o MSVC precisa de `/utf-8`. [código]
 - Se a entrada atrasa, o JUCE completa com silêncio e não conta como falha. O detector de falhas é nosso. [código]
 - Com ASIO4ALL instalado, o JUCE tende a escolhê-lo. Abrir pelo nome salvo no perfil. [código]
 - Oferecer entrada 1, entrada 2 ou 1+2. Entrada mono vai para os dois lados do canal.

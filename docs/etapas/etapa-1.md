@@ -120,11 +120,18 @@ Guarda também média, 99% e máximo do tempo de processamento, em uma tabela fi
 
 - Use `AudioIODeviceType` direto, nunca `AudioDeviceManager`: ele pula sozinho para outro dispositivo quando a placa some.
 - Tipos no Windows, com `JUCE_ASIO=1`: `createAudioIODeviceType_ASIO()`, `createAudioIODeviceType_WASAPI (WASAPIDeviceMode::exclusive)` e `(WASAPIDeviceMode::shared)`. Em Linux, só a placa falsa.
-- `listar()`: para cada tipo, `scanForDevices()` e os nomes. No ASIO, um nome é entrada e saída. No WASAPI, entrada e saída têm nomes diferentes, como "Microfone (Fast Track)" e "Alto-falantes (Fast Track)": case os dois pelo texto do último parêntese. Sem par, liste separados e deixe a pessoa escolher.
-- `abrir (pedido)`: tenta ASIO, exclusivo e compartilhado, nessa ordem, ou só o caminho pedido. Guarda o motivo de cada recusa, porque vai para o relatório.
+- `listar()`: para cada tipo, `scanForDevices()` e os nomes. No ASIO, um nome é entrada e saída. No WASAPI, entrada e saída têm nomes diferentes, como "Microfone (Fast Track)" e "Alto-falantes (Fast Track)": case os dois pelo texto do último parêntese, sem contar o número que o Windows ou o JUCE põem no nome ("2- Fast Track", " (2)"). Sem par, liste separados e deixe a pessoa escolher.
+- `abrir (pedido)`: tenta ASIO, exclusivo e compartilhado, nessa ordem, ou só o caminho pedido. Guarda o motivo de cada recusa, porque vai para o relatório. Se a pessoa pediu uma entrada, só vale um caminho que a tenha. Um driver ASIO que não inicia recusa com o erro dele, não por causa da taxa. No exclusivo, se um bloco der erro, tente os dois seguintes.
 - Taxa: 48.000 precisa estar em `getAvailableSampleRates()`. Se não, erro com a lista do que a placa oferece.
 - Bloco: o menor de `getAvailableBufferSizes()` que seja maior ou igual ao pedido; se não houver, o maior.
-- Placa que some: `audioDeviceError`, `audioDeviceStopped` sem termos pedido ou 2 s sem chamada de áudio. Termine a gravação em andamento, feche, avise e procure a cada 2 s até ela voltar. Reabrir é decisão da pessoa.
+- Placa que some: o Windows nem sempre avisa (ver [notas técnicas](../notas-tecnicas.md)), então há vários sinais:
+  - `audioDeviceError`;
+  - `audioDeviceStopped`, ou reinício, sem termos pedido (o driver ASIO reinicia quando mexem no painel dele, e o take acaba ali). Nos primeiros 2 s depois de abrir o reinício é aceito, porque o driver reage à taxa pedida: `acomodada()` diz quando já dá para gravar;
+  - taxa diferente de 48.000;
+  - o nome fora da lista do Windows em duas olhadas seguidas, uma por segundo (nunca a lista do ASIO, que mostra o driver sem o aparelho);
+  - 2 s sem chamada de áudio;
+  - menos da metade do som esperado em 2 s, ou mais de 1,5 s de som em meio segundo.
+- Perdida a placa: termine a gravação em andamento, feche, avise o motivo e procure a cada 2 s até o Windows voltar a vê-la. Reabrir é decisão da pessoa, e uma tentativa que falha não cancela a procura.
 - Criar, abrir e fechar dispositivos só na thread principal. No ASIO, destrua o dispositivo anterior antes de criar outro.
 
 **`PlacaFalsa`** implementa `AudioIODeviceType` e `AudioIODevice`, chama o callback em uma thread própria e devolve a saída na entrada com um atraso escolhido. Fica em `placa/`, e não em `testes/`, porque o motor da etapa 2 também a usa.
@@ -169,7 +176,7 @@ Guarda também média, 99% e máximo do tempo de processamento, em uma tabela fi
 
 Uma janela só, de 900 por 680, em cinco blocos de cima para baixo:
 
-1. **Placa:** lista de placas, botão Abrir, e depois de aberta: caminho, taxa, bloco, latência informada. Medidor das duas entradas e da saída.
+1. **Placa:** lista de placas, caminho (automático, asio, exclusivo ou compartilhado), bloco, botão Abrir, e depois de aberta: caminho, taxa, bloco, latência informada. Medidor das duas entradas e da saída. Se a placa sumir, termina a gravação, mostra o motivo e avisa quando ela voltar, sem reabrir sozinha. Gravar, medir e testar só depois de `acomodada()`, inclusive em cada uma das 5 aberturas da medição de latência.
 2. **Falhas:** contador grande, botão Zerar, tempo decorrido.
 3. **Bateria:** escolha entre kit simples e plugin; Procurar plugins; Abrir janela; Tocar groove; Carregar `.mid`; um medidor para cada saída estéreo do plugin, até 8.
 4. **Gravação:** entrada 1, 2 ou 1+2; Gravar por cima; Ouvir junto.
@@ -234,7 +241,8 @@ No computador dele, com a Fast Track. Entregue este roteiro:
 8. Ligar a saída na entrada com um cabo e medir a latência. **Passa:** variação menor que 48 amostras (1 ms).
 9. Gravar guitarra por cima do groove e usar Ouvir junto. **Passa:** soa junto.
 10. Salvar o relatório e mandar. **Passa:** a última linha diz PASSOU, sem ressalva.
+11. Por último, começar uma gravação e tirar o cabo USB da placa. **Passa:** em até 5 s a sonda avisa que a placa sumiu, e o arquivo gravado toca até ali. Ligando de volta, ela avisa que a placa voltou. Fazer com o caminho "exclusivo" e com o "compartilhado".
 
-Donos da Q-26 e da SSL 2 fazem os passos 1, 2, 3, 8 e 10. Na SSL 2, o esperado é "asio". Isso não trava a etapa 2.
+Donos da Q-26 e da SSL 2 fazem os passos 1, 2, 3, 8, 10 e 11. Na SSL 2, deixe antes a placa em 44.100 no Windows, para ver que ela abre em "asio" e continua aberta, e tire o cabo também com "asio". Na SSL 2, o esperado é "asio". Isso não trava a etapa 2.
 
 **Se falhar com o kit simples também,** o problema é a placa: tente blocos de 512 e o caminho compartilhado, e anote. **Se falhar só com o Kontakt,** compare com o `AudioPluginHost`, programa de exemplo do JUCE: se ele também falhar, o problema não é nosso código.

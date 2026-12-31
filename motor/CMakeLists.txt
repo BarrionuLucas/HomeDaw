@@ -10,6 +10,11 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Os textos das fontes sao UTF-8; sem isto o MSVC os le na pagina de codigo do Windows.
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 # JUCE preso em uma versao exata.
 include(FetchContent)
 FetchContent_Declare(JUCE
@@ -28,11 +33,15 @@ set(FONTES_NUCLEO
     nucleo/LeitorDeMidi.cpp
     nucleo/MedidorDeLatencia.cpp
     nucleo/Sequenciador.cpp)
-set(FONTES_PLACA)
+set(FONTES_PLACA
+    placa/Escada.cpp
+    placa/Placa.cpp
+    placa/PlacaFalsa.cpp)
 set(FONTES_PLUGINS)
 
 set(MODULOS_JUCE
     juce::juce_audio_basics
+    juce::juce_audio_devices
     juce::juce_audio_formats
     juce::juce_core
     juce::juce_events)
@@ -40,6 +49,9 @@ set(MODULOS_JUCE
 function(homedaw_configurar alvo)
     target_include_directories(${alvo} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_compile_definitions(${alvo} PRIVATE
+        JUCE_ASIO=1 # o JUCE 9 ja traz os cabecalhos do SDK do ASIO
+        JUCE_WASAPI=1
+        JUCE_DIRECTSOUND=0
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0)
     target_link_libraries(${alvo}
@@ -59,6 +71,7 @@ target_sources(testes PRIVATE
     testes/TesteKit.cpp
     testes/TesteLeitorDeMidi.cpp
     testes/TesteMedidor.cpp
+    testes/TestePlaca.cpp
     testes/TesteSequenciador.cpp
     testes/TesteTroca.cpp
     ${FONTES_NUCLEO}
