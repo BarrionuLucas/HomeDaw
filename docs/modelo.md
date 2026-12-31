@@ -24,7 +24,7 @@ O projeto é uma `data class` imutável em Kotlin, salva em `projeto.json` e env
       "db": -3.0, "pan": -0.3, "mudo": false, "solo": false,
       "entrada": "2",
       "efeitos": [],
-      "takes": [{ "id": "t1", "arquivo": "audio/guitarra-001.wav", "inicio": 0, "corte": 121180, "duracao": 480000 }]
+      "takes": [{ "id": "t1", "arquivo": "audio/guitarra-001.wav", "inicio": 0, "corte": 121180, "duracao": 480000, "pico": -9.4, "tetoEm": null }]
     }
   ],
   "padroes": [
@@ -44,7 +44,7 @@ O projeto é uma `data class` imutável em Kotlin, salva em `projeto.json` e env
 }
 ```
 
-`tom` é texto livre e pode ser vazio. Só serve ao guia.
+`tom` é texto livre e pode ser vazio. Só serve ao guia. `pico` e `tetoEm` do take vêm de `takePronto` e ficam salvos, para os avisos do guia continuarem depois de reabrir.
 
 `fadeEntrada` e `fadeSaida` são os fades que a pessoa pediu. A emenda automática contra estalos é do motor e não aparece aqui (etapa 4).
 

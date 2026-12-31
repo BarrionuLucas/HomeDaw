@@ -62,7 +62,7 @@ Regras: posição nunca negativa; clipe com menos de 64 amostras é descartado; 
 A emenda automática é do motor. Não fica no projeto, e a pessoa não precisa pensar nela. Para cada borda de clipe:
 
 1. **Continuação:** o vizinho é do mesmo arquivo e começa exatamente onde este termina, na linha do tempo e no arquivo. Não faça nada. É o caso de um clipe só dividido, e o som tem de sair idêntico ao original.
-2. **Vizinho diferente encostado:** cruze os dois por 240 amostras. O que termina continua tocando 240 amostras além do fim, se o arquivo tiver, enquanto o outro sobe. Sem essa sobreposição haveria um buraco de volume na emenda.
+2. **Vizinho diferente encostado:** cruze os dois por 240 amostras, com potência constante. O que termina continua tocando 240 amostras além do fim, se o arquivo tiver, enquanto o outro sobe. Sem essa sobreposição haveria um buraco de volume na emenda.
 3. **Borda solta, ou arquivo sem sobra:** fade de 240 amostras para dentro do clipe.
 
 `fadeEntrada` e `fadeSaida`, pedidos pela pessoa, somam a isso e são de potência constante.

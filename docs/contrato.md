@@ -57,7 +57,7 @@ Versão 1 do protocolo. A interface inicia o motor como processo filho e convers
 
 `mapas` leva só os mapas que o projeto usa. Quem converte golpe em nota é o motor.
 
-`abrirPlaca` usa `latenciaMedida` se vier; se não, a que o driver informa. A resposta diz em `latencia` qual valor está valendo.
+`abrirPlaca` usa `latenciaMedida` se vier; se não, a que o driver informa. A resposta diz em `latencia` qual valor está valendo. Depois de `medirLatencia`, o motor já usa o valor novo, sem precisar reabrir.
 
 Os comandos entram conforme as etapas: até `nivel` e mais `medirLatencia` na 2, plugins na 3, `exportar` na 5, os dois do baixo na 6.
 

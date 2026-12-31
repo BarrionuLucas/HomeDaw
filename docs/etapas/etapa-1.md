@@ -199,7 +199,7 @@ Salva em `Documentos/HomeDaw/relatorio-AAAA-MM-DD-HHMM.txt`:
 - cada teste: duração, falhas, tempos de processamento;
 - uma linha final, com o motivo:
   - **PASSOU:** ASIO ou exclusivo, 48 kHz, teste de 10 minutos sem falhas e variação de latência menor que 48 amostras.
-  - **PASSOU COM RESSALVA:** sem falhas, mas pelo caminho compartilhado ou sem medir a latência.
+  - **PASSOU COM RESSALVA:** sem falhas, mas pelo caminho compartilhado, sem medir a latência ou com variação de 48 amostras ou mais.
   - **NÃO PASSOU:** qualquer falha no teste de 10 minutos, ou a placa não abriu.
 
 Sem nome de usuário nem caminho de pasta pessoal: o arquivo será mandado por mensagem.
@@ -233,7 +233,7 @@ No computador dele, com a Fast Track. Entregue este roteiro:
 7. Fechar e abrir a sonda. **Passa:** o kit volta sozinho.
 8. Ligar a saída na entrada com um cabo e medir a latência. **Passa:** variação menor que 48 amostras (1 ms).
 9. Gravar guitarra por cima do groove e usar Ouvir junto. **Passa:** soa junto.
-10. Salvar o relatório e mandar.
+10. Salvar o relatório e mandar. **Passa:** a última linha diz PASSOU, sem ressalva.
 
 Donos da Q-26 e da SSL 2 fazem os passos 1, 2, 3, 8 e 10. Na SSL 2, o esperado é "asio". Isso não trava a etapa 2.
 

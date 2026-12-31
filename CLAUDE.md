@@ -38,7 +38,7 @@ DAW pessoal para Windows 10 e 11, sem fins comerciais, em AGPLv3. Interface em K
 
 O dono do projeto pediu esta divisão: **o Sonnet conduz, e o Opus revisa ou assume o que for arriscado.**
 
-1. Abra `TAREFAS.md` e pegue a primeira tarefa sem marca. Uma por vez, na ordem. O branch da etapa sai da `main`, e enviar (push) os branches `etapa-*` está liberado.
+1. Abra `TAREFAS.md` e pegue a primeira tarefa sem marca. Uma por vez, na ordem. O branch da etapa sai da `main`, e a etapa só começa com a anterior já junta nela. Se este plano ainda não estiver na `main`, peça ao dono para juntar antes da 1.1. Enviar (push) os branches `etapa-*` está liberado.
 2. Leia a especificação inteira dela e os arquivos citados antes de escrever código.
 3. Escreva os testes pedidos junto com o código. Não troque um teste para fazê-lo passar.
 4. Rode todos os testes, não só os novos.

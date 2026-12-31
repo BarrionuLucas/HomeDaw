@@ -26,7 +26,7 @@ Versões: Kotlin 2.5.0, Compose Multiplatform 1.13.0, JDK 21, `kotlinx.serializa
 
 **Arquivos:** `contrato/*.json`, `app/.../motor/Mensagens.kt`, `motor/conversa/Mensagens.h/.cpp`
 
-- Um arquivo por comando, resposta e evento do [contrato](../contrato.md) usados até `nivel`, com o nome da mensagem (`cmd-gravar.json`, `ev-takePronto.json`), mais `projeto-exemplo.json`, copiado do [modelo](../modelo.md). Os nomes dos arquivos e o jeito de achar o tipo da resposta estão no contrato.
+- Um arquivo por comando, resposta e evento do [contrato](../contrato.md) usados até `nivel`, mais `medirLatencia`, com o nome da mensagem (`cmd-gravar.json`, `ev-takePronto.json`), mais `projeto-exemplo.json`, copiado do [modelo](../modelo.md). Os nomes dos arquivos e o jeito de achar o tipo da resposta estão no contrato.
 - Kotlin: `sealed interface Comando`, `Resposta`, `Evento` com `kotlinx.serialization`, `ignoreUnknownKeys = true`.
 - C++: `juce::JSON::parse` para estruturas simples. Escrever sempre em uma linha só.
 
@@ -138,7 +138,7 @@ Versões: Kotlin 2.5.0, Compose Multiplatform 1.13.0, JDK 21, `kotlinx.serializa
 - Conta da posição, por bloco: o som que sai agora foi pedido na posição `p`, mas o grafo o atrasou em `g` amostras, e a placa leva `l` para sair e voltar. Então o que entra agora corresponde à posição `p - g - l`.
 - `corte` de `takePronto` é a amostra do arquivo que corresponde à posição pedida: contagem + `g` + `l`.
 - `l` é a `latenciaMedida` que veio em `abrirPlaca`; sem ela, `getInputLatencyInSamples() + getOutputLatencyInSamples()`.
-- `medirLatencia` entra nesta tarefa, com o medidor da etapa 1. Sem isso, a primeira gravação na Fast Track sairia deslocada.
+- `medirLatencia` entra nesta tarefa e faz o mesmo que a sonda: o motor abre a placa 5 vezes, com 5 pulsos em cada, e responde com a mediana e a variação. Ao terminar, ele já passa a usar esse valor. A interface guarda no perfil e manda como `latenciaMedida` nas próximas aberturas. Sem isso, a primeira gravação na Fast Track sairia deslocada.
 - Ao receber `takePronto`, a interface cria o clipe com `inicio` na posição pedida, `corte` recebido e `duracao` igual ao resto do arquivo.
 
 **Testes, com placa falsa que devolve a saída com atraso conhecido**
@@ -183,7 +183,7 @@ Uma janela só:
 
 **Arquivos:** `app/.../guia/*.kt`, painel em `tela/`
 
-Função pura `verificar(projeto, medidas): List<Item>`, em que `Medidas` tem, por arquivo de take, `pico` e `tetoEm` (vindos de `takePronto`), mais `salvo` e a data da última cópia. Itens desta etapa: BPM definido, pista com nome próprio, take que bateu no teto (com o tempo na música, calculado de `tetoEm`), take baixo demais (pico abaixo de -30 dBFS), projeto salvo e com cópia.
+Função pura `verificar(projeto, medidas): List<Item>`, em que `Medidas` tem `salvo` e a data da última cópia. `pico` e `tetoEm` já estão em cada take do projeto. Itens desta etapa: BPM definido, pista com nome próprio, take que bateu no teto (com o tempo na música, calculado de `tetoEm`), take baixo demais (pico abaixo de -30 dBFS), projeto salvo e com cópia.
 
 Painel que se recolhe, com as seis fases do [guia](../guia-de-producao.md). Aviso é um sinal na pista. Nada abre janela, nada bloqueia, e há um botão para desligar.
 
