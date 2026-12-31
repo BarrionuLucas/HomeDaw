@@ -134,6 +134,16 @@ Baixo de verdade tem trastejo, arrasto e notas emendadas, e vai errar mais. Por 
 
 Cortar e mover preserva o ataque da nota. Esticar o áudio pode borrar justamente o ataque, que é a parte que precisa coincidir com o bumbo.
 
+### Guia de produção
+
+A ordem de uma produção segue o custo de voltar atrás: áudio gravado não acompanha uma mudança de BPM, e volume muda em segundos. Daí seis fases: **esboço, bateria guia, gravação, montagem, mixagem e entrega**.
+
+O app mostra a fase, o que falta e o que ele mesmo consegue medir: pico, som cortado, ruído, latência, pista sem nome, volume final. O que depende do ouvido, como equalização e escolha do take, fica como conselho.
+
+A regra é não atrapalhar: medição aparece sozinha, conselho espera ser chamado, e nada bloqueia. Um aviso é um sinal na pista, com número, nunca uma janela na frente. Dá para desligar tudo.
+
+As fases, as regras com o porquê e as fontes estão no [guia de produção](docs/guia-de-producao.md).
+
 ### Projeto em disco
 
 ```
@@ -175,7 +185,7 @@ Os testes automáticos rodam em Linux, no GitHub Actions e no ambiente do Claude
 
 ### Etapa 2: gravar a primeira música
 
-- **Entra:** Compose ligado ao motor, grade de 16 passos, click, contagem de entrada, BPM, uma pista de guitarra, salvar, desfazer.
+- **Entra:** Compose ligado ao motor, grade de 16 passos, click, contagem de entrada, BPM, uma pista de guitarra, salvar, desfazer. O guia estreia em versão mínima: pico, som cortado, nome da pista, cópia e aviso de BPM.
 - **Fora:** arranjo, corte de áudio, efeitos.
 - **Passa se:** dá para programar 4 compassos, gravar por cima, reabrir e ouvir igual; o click não aparece no take; com o motor encerrado pelo Gerenciador de Tarefas, o app avisa, religa e mantém o projeto.
 - **Se falhar:** corrigir a conversa entre os dois antes de criar novas telas.
@@ -196,16 +206,16 @@ Os testes automáticos rodam em Linux, no GitHub Actions e no ambiente do Claude
 
 ### Etapa 5: chegar a 32 canais
 
-- **Entra:** saídas separadas do Kontakt, efeitos, busca de plugins, exportar, congelar canal (virar WAV).
+- **Entra:** saídas separadas do Kontakt, efeitos, busca de plugins, exportar, congelar canal (virar WAV). No guia, volume final e pico real.
 - **Fora:** automação.
 - **Passa se:** 32 canais tocam 10 minutos sem falha, um efeito que atrasa não tira a bateria do tempo, e o WAV exportado soa igual.
 - **Se falhar:** exportar em tempo real e congelar canais.
 
 ### Etapa 6: cravar o baixo e guiar a produção
 
-- **Entra:** a ferramenta do baixo com prévia e o guia de produção. O guia ainda está em pesquisa e entra na próxima revisão deste plano.
+- **Entra:** a ferramenta do baixo com prévia e a versão completa do guia, com o porquê de cada item, escuta em mono e música de referência no mesmo volume.
 - **Fora:** alinhar outros instrumentos.
-- **Passa se:** em um baixo de verdade gravado em linha, as notas aprovadas na prévia ficam a menos de 10 ms do bumbo, sem emenda audível.
+- **Passa se:** em um baixo de verdade gravado em linha, as notas aprovadas na prévia ficam a menos de 10 ms do bumbo, sem emenda audível; e dá para levar uma música do esboço à entrega seguindo o guia, sem precisar desligá-lo.
 - **Se falhar:** marcar as notas à mão e usar só o movimento.
 
 ### Etapa 7: entregar aos amigos
