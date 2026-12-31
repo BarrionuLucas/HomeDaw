@@ -21,11 +21,15 @@ FetchContent_MakeAvailable(JUCE)
 # As fontes ficam em listas e sao compiladas dentro de cada alvo. Nao transforme em
 # biblioteca estatica com modulos do JUCE PUBLIC: eles seriam compilados de novo em
 # cada alvo e o resultado sao simbolos duplicados.
-set(FONTES_NUCLEO)
+set(FONTES_NUCLEO
+    nucleo/KitSimples.cpp
+    nucleo/LeitorDeMidi.cpp
+    nucleo/Sequenciador.cpp)
 set(FONTES_PLACA)
 set(FONTES_PLUGINS)
 
 set(MODULOS_JUCE
+    juce::juce_audio_basics
     juce::juce_core
     juce::juce_events)
 
@@ -46,6 +50,9 @@ enable_testing()
 juce_add_console_app(testes PRODUCT_NAME "testes")
 target_sources(testes PRIVATE
     testes/main.cpp
+    testes/TesteKit.cpp
+    testes/TesteLeitorDeMidi.cpp
+    testes/TesteSequenciador.cpp
     testes/TesteTroca.cpp
     ${FONTES_NUCLEO}
     ${FONTES_PLACA}

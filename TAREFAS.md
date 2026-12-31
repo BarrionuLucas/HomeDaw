@@ -7,7 +7,7 @@ As etapas 1 e 2 estão detalhadas por inteiro. As seguintes dependem do que o te
 ## Etapa 1: provar placa e Kontakt ([especificação](docs/etapas/etapa-1.md))
 
 - [x] 1.1 Esqueleto do motor, testes e compilação automática
-- [ ] 1.2 Sequenciador e kit simples **[R]**
+- [x] 1.2 Sequenciador e kit simples **[R]**
 - [ ] 1.3 Gravador que sobrevive a uma queda **[R]**
 - [ ] 1.4 Detector de falhas e medidor de latência
 - [ ] 1.5 Placa de som, com a escada de caminhos **[R]**

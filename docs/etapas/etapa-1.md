@@ -48,7 +48,7 @@ struct Nota { int64_t inicio; int32_t duracao; uint8_t numero; uint8_t forca; };
 
 class Sequenciador {
 public:
-    void trocarNotas (std::unique_ptr<std::vector<Nota>>);   // thread principal; já ordenadas por inicio
+    void trocarNotas (std::unique_ptr<std::vector<Nota>>, int64_t ciclo = 0); // thread principal; ciclo > 0 repete
     void bloco (int64_t inicio, int amostras, juce::MidiBuffer& saida) noexcept; // thread de áudio
     void parar (juce::MidiBuffer& saida) noexcept; // thread de áudio: note-off do que está soando
 };
@@ -56,8 +56,8 @@ public:
 
 - A troca de notas usa `nucleo/TrocaSemTrava.h`, que já está pronta e testada. Não reescreva.
 - `bloco` emite cada nota no deslocamento exato dentro do bloco. A nota que termina em outro bloco recebe o note-off lá. Ao parar ou pular de posição, emite note-off de tudo que ficou soando.
-- `juce::MidiBuffer::addEvent` pode alocar. Chame `ensureSize (4096)` em todo buffer de MIDI antes de o áudio começar, e limite a 512 eventos por bloco.
-- `LeitorDeMidi` lê `.mid` com `juce::MidiFile`, junta as trilhas e devolve `std::vector<Nota>` a 48 kHz.
+- `juce::MidiBuffer::addEvent` pode alocar. Chame `Sequenciador::reservar` (8.192 bytes) em todo buffer de MIDI antes de o áudio começar, e limite a 512 eventos por bloco. Cada evento ocupa 9 bytes no buffer, então 4.096 não bastariam. O corte só descarta note-on, nunca note-off.
+- `LeitorDeMidi` lê `.mid` com `juce::MidiFile`, junta as trilhas e devolve `Musica`: as notas a 48 kHz e a duração para repetir, em compassos inteiros. Conta o compasso em que a última nota começa e o silêncio até o fim da trilha.
 - Um groove embutido de 4 compassos a 96 BPM: bumbo nos tempos 1 e 3, caixa no 2 e no 4, chimbal em colcheias, crash no primeiro tempo. Cada nota dura uma semicolcheia (7.500 amostras).
 - `KitSimples`: som gerado, sem samples. 16 vozes criadas de antemão. Mapa General MIDI: bumbo (seno que cai de 110 para 48 Hz), caixa (ruído com um seno de 190 Hz), chimbal (ruído agudo curto; aberto dura mais e é cortado pelo fechado), tons, pratos.
 
