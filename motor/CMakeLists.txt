@@ -22,9 +22,11 @@ FetchContent_MakeAvailable(JUCE)
 # biblioteca estatica com modulos do JUCE PUBLIC: eles seriam compilados de novo em
 # cada alvo e o resultado sao simbolos duplicados.
 set(FONTES_NUCLEO
+    nucleo/DetectorDeFalhas.cpp
     nucleo/Gravador.cpp
     nucleo/KitSimples.cpp
     nucleo/LeitorDeMidi.cpp
+    nucleo/MedidorDeLatencia.cpp
     nucleo/Sequenciador.cpp)
 set(FONTES_PLACA)
 set(FONTES_PLUGINS)
@@ -52,9 +54,11 @@ enable_testing()
 juce_add_console_app(testes PRODUCT_NAME "testes")
 target_sources(testes PRIVATE
     testes/main.cpp
+    testes/TesteDetector.cpp
     testes/TesteGravador.cpp
     testes/TesteKit.cpp
     testes/TesteLeitorDeMidi.cpp
+    testes/TesteMedidor.cpp
     testes/TesteSequenciador.cpp
     testes/TesteTroca.cpp
     ${FONTES_NUCLEO}
