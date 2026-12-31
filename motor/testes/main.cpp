@@ -17,27 +17,21 @@ class Executor final : public juce::UnitTestRunner
         std::cout << mensagem.toStdString() << std::endl;
     }
 };
-juce::StringArray argumentos (int argc, char* argv[])
-{
-   #if JUCE_WINDOWS
-    // argv vem na pagina de codigo antiga, que estraga acentos em caminhos.
-    juce::ignoreUnused (argc, argv);
-    return juce::JUCEApplicationBase::getCommandLineParameterArray();
-   #else
-    juce::StringArray lista;
 
-    for (int i = 1; i < argc; ++i)
-        lista.add (juce::String::fromUTF8 (argv[i]));
+#if JUCE_WINDOWS
+juce::String texto (const wchar_t* argumento) { return juce::String (argumento); }
+#else
+juce::String texto (const char* argumento) { return juce::String::fromUTF8 (argumento); }
+#endif
 
-    return lista;
-   #endif
-}
-} // namespace
-
-int main (int argc, char* argv[])
+template <typename Letra>
+int principal (int argc, Letra* argv[])
 {
     const juce::ScopedJuceInitialiser_GUI iniciador;
-    const auto pedido = argumentos (argc, argv);
+    juce::StringArray pedido;
+
+    for (int i = 1; i < argc; ++i)
+        pedido.add (texto (argv[i]));
 
     if (pedido.size() == 2 && pedido[0] == "--gravar-ate-morrer")
         return homedaw::testes::gravarAteMorrer (juce::File (pedido[1]));
@@ -60,6 +54,13 @@ int main (int argc, char* argv[])
         return 0;
     }
 
+    // Um filho que nao reconhecesse o que recebeu rodaria os testes, que abrem outros filhos, sem fim.
+    if (! pedido.isEmpty())
+    {
+        std::cout << "Argumento desconhecido: " << pedido.joinIntoString (" ").toStdString() << std::endl;
+        return 3;
+    }
+
     Executor executor;
     executor.setAssertOnFailure (false);
     executor.runAllTests();
@@ -78,4 +79,16 @@ int main (int argc, char* argv[])
 
     std::cout << "Falhas: " << falhas << std::endl;
     return falhas == 0 ? 0 : 1;
+}
+} // namespace
+
+// No Windows, argv vem na pagina de codigo antiga, que estraga acentos em caminhos, e a lista de
+// argumentos do JUCE so e preenchida por START_JUCE_APPLICATION. Por isso, wmain.
+#if JUCE_WINDOWS
+int wmain (int argc, wchar_t* argv[])
+#else
+int main (int argc, char* argv[])
+#endif
+{
+    return principal (argc, argv);
 }

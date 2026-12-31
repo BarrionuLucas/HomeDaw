@@ -97,7 +97,16 @@ public:
 
     void shutdown() override
     {
+        // No autoteste, o aviso diz em que ponto o fechamento travou, se travar.
+        const auto avisar = getCommandLineParameterArray().contains ("--autoteste");
+
+        if (avisar)
+            std::cout << "autoteste: fechando" << std::endl;
+
         moldura.reset();
+
+        if (avisar)
+            std::cout << "autoteste: fechado" << std::endl;
     }
 
 private:
