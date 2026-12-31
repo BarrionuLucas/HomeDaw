@@ -40,6 +40,10 @@ set(FONTES_PLACA
 set(FONTES_PLUGINS
     plugins/Hospedeiro.cpp
     plugins/Procura.cpp)
+set(FONTES_SONDA
+    sonda/Ajustes.cpp
+    sonda/Medicao.cpp
+    sonda/Som.cpp)
 
 set(MODULOS_JUCE
     juce::juce_audio_basics
@@ -78,13 +82,31 @@ target_sources(testes PRIVATE
     testes/TestePlaca.cpp
     testes/TestePlugins.cpp
     testes/TesteSequenciador.cpp
+    testes/TesteSonda.cpp
     testes/TesteTroca.cpp
     ${FONTES_NUCLEO}
     ${FONTES_PLACA}
-    ${FONTES_PLUGINS})
+    ${FONTES_PLUGINS}
+    ${FONTES_SONDA})
 homedaw_configurar(testes)
 add_test(NAME testes COMMAND testes)
 set_tests_properties(testes PROPERTIES TIMEOUT 600)
+
+# A sonda: a janela que prova a placa e o plugin antes de o resto do programa existir.
+juce_add_gui_app(sonda PRODUCT_NAME "HomeDaw-sonda")
+target_sources(sonda PRIVATE
+    sonda/main.cpp
+    sonda/Janela.cpp
+    ${FONTES_SONDA}
+    ${FONTES_NUCLEO}
+    ${FONTES_PLACA}
+    ${FONTES_PLUGINS})
+homedaw_configurar(sonda)
+target_link_libraries(sonda PRIVATE juce::juce_gui_basics)
+target_compile_definitions(sonda PRIVATE HOMEDAW_VERSAO="${PROJECT_VERSION}")
+# Abre a janela com uma placa de mentira, toca o groove por 5 s e sai. No Linux, com xvfb.
+add_test(NAME sonda COMMAND sonda --autoteste)
+set_tests_properties(sonda PROPERTIES TIMEOUT 120)
 
 # Instrumentos de mentira para os testes: um com 16 saidas, outro que cai ao ser criado.
 function(homedaw_plugin_de_teste nome codigo)

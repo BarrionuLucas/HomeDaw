@@ -183,8 +183,16 @@ void Procura::examinar (const juce::String& arquivo, ListaDePlugins& lista) cons
 
     const auto comeco = juce::Time::getMillisecondCounter();
 
-    while (filho.isRunning() && juce::Time::getMillisecondCounter() - comeco < (juce::uint32) limite)
+    while (filho.isRunning() && juce::Time::getMillisecondCounter() - comeco < (juce::uint32) limite
+           && ! juce::Thread::currentThreadShouldExit())
         juce::Thread::sleep (20);
+
+    // A sonda esta fechando no meio da procura: a lista vai ser descartada.
+    if (juce::Thread::currentThreadShouldExit())
+    {
+        filho.kill();
+        return;
+    }
 
     const auto travou = filho.isRunning();
 
