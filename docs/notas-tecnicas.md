@@ -22,6 +22,7 @@ Marcas: **[código]** lido no JUCE, **[oficial]** página do fabricante ou autor
 
 - `BufferingAudioReader` usa trava na leitura. Serviu na prova; no motor, trocar por fila sem trava. [código]
 - `prepareToPlay` do VST3 segura a mesma trava do `processBlock`. Nunca preparar um plugin em uso. [código]
+- `motor/nucleo/TrocaSemTrava.h` passa dados da thread principal para a de áudio. Já testada com ThreadSanitizer: use essa, não crie outra.
 - `AudioProcessorGraph` compensa atrasos e troca versões sem espera, em uma única thread. [código]
 - `ThreadedWriter::setFlushInterval` regrava o cabeçalho e mantém o WAV legível durante a gravação. [código]
 

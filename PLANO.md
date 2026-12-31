@@ -1,6 +1,6 @@
 # Plano do HomeDaw
 
-Proposta de 31/12/2026, aguardando aprovação.
+Versão de 31/12/2026. Motor separado aprovado pelo dono do projeto. As tarefas, prontas para executar, estão em [TAREFAS.md](TAREFAS.md).
 
 ## Em resumo
 
@@ -8,7 +8,7 @@ O HomeDaw grava instrumentos, usa plugins, programa bateria e mixa em até 32 ca
 
 **A restrição que dita o desenho:** a placa de som pede um bloco de áudio novo a cada 5 milésimos de segundo. Se ele atrasa, ouve-se um estalo. Por isso o programa se divide em dois. A **interface**, em Kotlin e Compose, é dona do projeto. O **motor**, em C++ e JUCE, é dono do som.
 
-**A decisão em aberto:** o motor vira um programa separado, no lugar da ligação por JNI. No teste, um plugin que caiu levou o app inteiro junto com JNI. Com o motor separado, a interface continuou aberta e o religou.
+**A decisão principal:** o motor é um programa separado, no lugar da ligação por JNI. No teste, um plugin que caiu levou o app inteiro junto com JNI. Com o motor separado, a interface continuou aberta e o religou.
 
 **O caminho, do mais arriscado ao mais conhecido:**
 
@@ -39,7 +39,7 @@ Duas coisas nascem no motor. O **take** (cada gravação) só entra no projeto d
 
 ## 2. Decisões
 
-### Motor separado (a aprovar)
+### Motor separado
 
 Medido no Linux, com um plugin falso que cai de propósito:
 
@@ -48,11 +48,9 @@ Medido no Linux, com um plugin falso que cai de propósito:
 
 Com o Kontakt e a biblioteca, a recarga vai demorar bem mais.
 
-Recomendo separar porque o motor carrega código de terceiros, e há relatos do Kontakt 8 derrubando outros programas. Também dá para encerrar um motor travado e testá-lo sozinho. O preço é manter uma conversa entre os dois e ver a janela do plugin como outro programa.
+Ficou separado porque o motor carrega código de terceiros, e há relatos do Kontakt 8 derrubando outros programas. Também dá para encerrar um motor travado e testá-lo sozinho. O preço é manter uma conversa entre os dois e ver a janela do plugin como outro programa.
 
 Isolar cada plugin em um processo próprio seria mais seguro ainda, mas o som teria de atravessar processos em todo bloco. O [Ardour](https://ardour.org/plugins-in-process.html) fez essa conta e não adotou.
-
-**Se a escolha for JNI**, as mensagens ficam iguais e a etapa 1 roda dentro da JVM. Uma queda do Kontakt fecha o HomeDaw, então o app salva sozinho antes de abrir qualquer plugin.
 
 ### Threads do motor
 
@@ -121,7 +119,7 @@ Um kit simples, com sons gerados pelo motor, atende quem não tem Kontakt e serv
 1. O motor acha o começo de cada nota do baixo.
 2. Cada nota a menos de 70 ms de um bumbo é atraída para ele. As que ficam entre dois bumbos acompanham em proporção, para não quebrar a frase.
 3. O app mostra o antes e o depois, e o produtor escolhe a força e as notas que não quer mexer.
-4. Aplicar cria cortes e emendas, com as mesmas peças da edição. O original fica intacto.
+4. Aplicar gera um WAV novo e troca o clipe por ele. O original fica intacto, e desfazer volta a ele.
 
 Medido com baixo sintético, em que a posição verdadeira é conhecida ([código da prova](provas/baixo-no-bumbo)):
 
@@ -234,7 +232,7 @@ contrato/   exemplos de mensagens entre os dois
 licencas/   avisos de terceiros
 empacotar/  instalador
 provas/     testes de viabilidade
-docs/       notas técnicas
+docs/       notas técnicas, contrato, modelo e especificação das etapas
 ```
 
 A `main` fica estável. Cada etapa vive em um branch e entra com uma tag quando o teste dela é aprovado.
@@ -255,13 +253,14 @@ A `main` fica estável. Cada etapa vive em um branch e entra com uma tag quando 
 
 ## 7. O que depende do dono do projeto
 
-**Antes da etapa 1**
+**Antes do teste da etapa 1**
 
-1. Aprovar o motor separado ou manter o JNI.
-2. Dizer se o Windows é 10 ou 11. No 11, ver em Segurança do Windows se o Smart App Control está ligado.
-3. Testar o Kontakt com o Modern Drummer e a Fast Track fora do HomeDaw.
-4. Confirmar o nome exato da Fast Track.
-5. Ter um cabo que ligue a saída da placa à entrada dela, para medir a latência.
+O Windows é o 11, e o motor separado está aprovado. Falta:
+
+1. Ver em Segurança do Windows se o Smart App Control está ligado.
+2. Testar o Kontakt com o Modern Drummer e a Fast Track fora do HomeDaw.
+3. Confirmar o nome exato da Fast Track.
+4. Ter um cabo que ligue a saída da placa à entrada dela, para medir a latência.
 
 **Depois**
 
