@@ -48,6 +48,8 @@ O instrumento roda no Kontakt 8 Player, gratuito, em VST3 de 64 bits. [oficial]
 7. Preencher o `AudioPlayHead` inteiro: amostras, BPM, posição musical, compasso e tocando. O JUCE só repassa o que recebe. [código]
 8. Exportar offline: `releaseResources()`, `setNonRealtime(true)`, `prepareToPlay()`. Sem o primeiro, `prepareToPlay` retorna cedo e o plugin não sabe que mudou de modo. Limitar a cauda, que pode vir infinita. [código]
 9. O JUCE não implementa o `IProgress` do VST3, que avisa o fim do carregamento. Por isso existe também a exportação em tempo real. [código]
+10. O estado de um VST3 hospedado chega como XML do JUCE, com o estado do plugin em base64 dentro. Guardar o bloco inteiro e devolvê-lo sem mexer. [código]
+11. Um plugin pode rodar a fila de mensagens enquanto abre (uma janela de aviso, por exemplo), e um comando chegar no meio. O `Hospedeiro` recusa com `plugin_ocupado`; no motor, os comandos que mexem em plugins esperam na fila. [inferência]
 
 **Saídas separadas:** em Outputs, no Kontakt, criar pares estéreo, salvar como padrão e recarregar a instância. O teto em VST3 é 64 canais mono. Depois, cada canal do Modern Drummer escolhe seu OUTPUT. [oficial]
 

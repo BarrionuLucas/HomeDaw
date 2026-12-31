@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Roda todos os juce::UnitTest e devolve codigo diferente de 0 se algum falhar.
 
+#include "plugins/Procura.h"
 #include "testes/Filhos.h"
 
 #include <juce_events/juce_events.h>
@@ -40,6 +41,24 @@ int main (int argc, char* argv[])
 
     if (pedido.size() == 2 && pedido[0] == "--gravar-ate-morrer")
         return homedaw::testes::gravarAteMorrer (juce::File (pedido[1]));
+
+    if (pedido.size() == 3 && pedido[0] == homedaw::argumentoDeProcura)
+        return homedaw::descreverPlugin (pedido[1], juce::File (pedido[2]));
+
+    // Faz o papel de um plugin que trava durante a procura.
+    if (pedido.size() > 0 && pedido[0] == "--dormir")
+    {
+        juce::Thread::sleep (30000);
+        return 0;
+    }
+
+    // Um plugin travado cujo programa ja fechou: so o vigia do proprio filho o encerra.
+    if (pedido.size() > 0 && pedido[0] == "--dormir-vigiado")
+    {
+        homedaw::vigiarEsteProcesso (500);
+        juce::Thread::sleep (30000);
+        return 0;
+    }
 
     Executor executor;
     executor.setAssertOnFailure (false);

@@ -149,7 +149,7 @@ Guarda também média, 99% e máximo do tempo de processamento, em uma tabela fi
 
 **Arquivos:** `plugins/Procura.h/.cpp`, `plugins/Hospedeiro.h/.cpp`, `testes/plugins/KitFalso.cpp`, `testes/plugins/KitQueCai.cpp`
 
-**Procura.** O próprio executável, chamado com `--procurar <arquivo.vst3>`, abre um plugin, escreve a descrição em XML no stdout e termina. O processo principal chama um por vez, com limite de 60 s. O que cair ou travar vai para uma lista de problemas e não é tentado de novo, a menos que a pessoa peça. Guarde o resultado em `%APPDATA%/HomeDaw/plugins.xml`. Pasta padrão: `C:/Program Files/Common Files/VST3`.
+**Procura.** O próprio executável, chamado com `--procurar <arquivo.vst3> <resposta.xml>`, abre um plugin, escreve a descrição no arquivo de resposta e termina. A resposta não vai pelo stdout porque os plugins escrevem nele, e a leitura ficaria presa junto com um plugin travado. O processo principal chama um por vez, com limite de 60 s. O que cair ou travar vai para uma lista de problemas e não é tentado de novo, a menos que a pessoa peça. Guarde o resultado em `%APPDATA%/HomeDaw/plugins.xml`. Pasta padrão: `C:/Program Files/Common Files/VST3`.
 
 **Hospedeiro**
 
@@ -187,6 +187,7 @@ Uma janela só, de 900 por 680, em cinco blocos de cima para baixo:
 - **Medir latência** abre a placa 5 vezes. Cada abertura toca os 5 pulsos da 1.4 e dá uma mediana. O valor final é a mediana das 5, e a variação é a maior menos a menor delas.
 - Ao fechar, guarda placa, plugin e estado do plugin em `%APPDATA%/HomeDaw/sonda.xml`. Ao abrir, restaura.
 - "Ouvir junto" recua a gravação pela latência medida. Sem medição, usa a informada e avisa.
+- Chamada com `--procurar`, a sonda só chama `descreverPlugin` e sai, sem abrir janela. Procurar plugins roda fora da thread principal e pula o que já deu problema, a não ser que a pessoa peça de novo.
 - Ao fechar com gravação em andamento, termina o arquivo antes.
 
 **Teste:** abrir a janela em Linux com `xvfb-run`, com a placa falsa, tocar o groove por 5 s e sair com código 0.

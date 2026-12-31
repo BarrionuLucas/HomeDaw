@@ -37,12 +37,15 @@ set(FONTES_PLACA
     placa/Escada.cpp
     placa/Placa.cpp
     placa/PlacaFalsa.cpp)
-set(FONTES_PLUGINS)
+set(FONTES_PLUGINS
+    plugins/Hospedeiro.cpp
+    plugins/Procura.cpp)
 
 set(MODULOS_JUCE
     juce::juce_audio_basics
     juce::juce_audio_devices
     juce::juce_audio_formats
+    juce::juce_audio_processors
     juce::juce_core
     juce::juce_events)
 
@@ -52,6 +55,7 @@ function(homedaw_configurar alvo)
         JUCE_ASIO=1 # o JUCE 9 ja traz os cabecalhos do SDK do ASIO
         JUCE_WASAPI=1
         JUCE_DIRECTSOUND=0
+        JUCE_PLUGINHOST_VST3=1
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0)
     target_link_libraries(${alvo}
@@ -72,6 +76,7 @@ target_sources(testes PRIVATE
     testes/TesteLeitorDeMidi.cpp
     testes/TesteMedidor.cpp
     testes/TestePlaca.cpp
+    testes/TestePlugins.cpp
     testes/TesteSequenciador.cpp
     testes/TesteTroca.cpp
     ${FONTES_NUCLEO}
@@ -80,3 +85,30 @@ target_sources(testes PRIVATE
 homedaw_configurar(testes)
 add_test(NAME testes COMMAND testes)
 set_tests_properties(testes PROPERTIES TIMEOUT 600)
+
+# Instrumentos de mentira para os testes: um com 16 saidas, outro que cai ao ser criado.
+function(homedaw_plugin_de_teste nome codigo)
+    juce_add_plugin(${nome}
+        PRODUCT_NAME ${nome}
+        COMPANY_NAME HomeDaw
+        PLUGIN_MANUFACTURER_CODE Hdaw
+        PLUGIN_CODE ${codigo}
+        FORMATS VST3
+        IS_SYNTH TRUE
+        NEEDS_MIDI_INPUT TRUE
+        VST3_AUTO_MANIFEST FALSE)
+    target_sources(${nome} PRIVATE testes/plugins/${nome}.cpp)
+    target_compile_definitions(${nome} PUBLIC
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        JUCE_VST3_CAN_REPLACE_VST2=0)
+    target_link_libraries(${nome}
+        PRIVATE juce::juce_audio_processors
+        PUBLIC juce::juce_recommended_config_flags)
+    add_dependencies(testes ${nome}_VST3)
+    target_compile_definitions(testes PRIVATE
+        HOMEDAW_${nome}="$<GENEX_EVAL:$<TARGET_PROPERTY:${nome}_VST3,JUCE_PLUGIN_ARTEFACT_FILE>>")
+endfunction()
+
+homedaw_plugin_de_teste(KitFalso Kit1)
+homedaw_plugin_de_teste(KitQueCai Kit2)
