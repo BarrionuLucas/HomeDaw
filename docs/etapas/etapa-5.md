@@ -50,7 +50,7 @@ Energia média em janelas de 400 ms a cada 100 ms, somando os dois lados. `volum
 
 Pico real: 4 vezes a taxa, com `juce::dsp::Oversampling`, e o maior valor absoluto.
 
-**Testes, com valores já conferidos:** seno estéreo de 1 kHz a −23 dBFS dá −23,0 LUFS; a −14, dá −14,0; só em um lado a −20, dá −23,0; metade em silêncio não muda o resultado em mais de 0,1. Aceite diferença de 0,1.
+**Testes, com valores já conferidos:** seno estéreo de 1 kHz a −23 dBFS dá −23,0 LUFS; a −14, dá −14,0; só em um lado a −20, dá −23,0; 20 s de som seguidos de 20 s de silêncio não mudam o resultado em mais de 0,1. Aceite diferença de 0,1. Use sempre 20 s: em sinais curtos, as janelas da borda pesam demais.
 
 ## 5.6 Exportar [R]
 

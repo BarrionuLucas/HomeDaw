@@ -160,8 +160,10 @@ Se um plugin faltar em outro PC, o canal fica mudo, o app diz qual falta e nada 
 
 Cada linha é um JSON, fácil de ler e de testar.
 
-- **Comandos:** `abrirPlaca`, `aplicarProjeto`, `tocar`, `parar`, `gravar`, `volume`, `abrirJanela`, `salvarEstado`, `exportar`.
-- **Eventos:** `placaAberta`, `placaSumiu`, `projetoAplicado`, `posicao`, `medidores`, `takePronto`, `pluginFaltando`, `falhas`, `erro`.
+- **Comandos:** abrir a placa, aplicar o projeto, tocar, gravar, abrir a janela de um plugin, exportar.
+- **Eventos:** posição, medidores, take pronto, falhas, placa que sumiu.
+
+A lista completa está no [contrato](docs/contrato.md).
 
 Se a placa sumir ou a interface fechar, o motor salva o take antes de parar.
 

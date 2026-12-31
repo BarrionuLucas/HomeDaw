@@ -13,6 +13,10 @@ Versão 1 do protocolo. A interface inicia o motor como processo filho e convers
 - Posições e durações em amostras, na taxa do projeto (48.000 por segundo), como inteiro. Níveis em dB. Arquivos por caminho absoluto, com `/`.
 - O stderr do motor é log. A interface grava em `logs/motor.log`.
 
+**No Kotlin**, a resposta não diz de que tipo é. Quem sabe é o comando: cada um declara o tipo da própria resposta (`interface Comando<R>`). Leia primeiro `re`, `ok` e `erro`; depois converta o resto para `R`.
+
+**Arquivos em `contrato/`:** `cmd-abrirPlaca.json`, `re-abrirPlaca.json`, `ev-takePronto.json`. Comando sem campos na resposta usa `re-vazia.json`; erro usa `re-erro.json`.
+
 ## Vida do motor
 
 1. Ao iniciar, o motor envia `pronto`. Se `protocolo` for diferente do esperado, a interface encerra e avisa.
@@ -28,9 +32,9 @@ Versão 1 do protocolo. A interface inicia o motor como processo filho e convers
 | `ping` | | `ocupadaMs`: há quanto tempo a thread principal está presa | |
 | `sair` | | | |
 | `listarPlacas` | | `placas`: lista de `{nome, caminho, entradas, saidas, taxas, blocos}` | |
-| `abrirPlaca` | `nome`, `entrada` (se tiver nome diferente), `caminho` (opcional), `taxa`, `bloco` | `caminho`, `taxa`, `bloco`, `bits`, `latencia` | `placa_nao_achada`, `placa_ocupada`, `taxa_indisponivel` |
+| `abrirPlaca` | `nome`, `nomeEntrada` (se for diferente), `caminho` (opcional), `taxa`, `bloco`, `latenciaMedida` (opcional, em amostras) | `caminho`, `taxa`, `bloco`, `bits`, `latencia` | `placa_nao_achada`, `placa_ocupada`, `taxa_indisponivel` |
 | `fecharPlaca` | | | |
-| `aplicarProjeto` | `versao`, `pasta`, `projeto` | `versao`, `pluginsFaltando`: ids dos canais | `projeto_invalido` |
+| `aplicarProjeto` | `versao`, `pasta`, `projeto`, `mapas`: `{nome: {peca: nota}}` | `versao`, `pluginsFaltando`: ids dos canais | `projeto_invalido` |
 | `tocar` | `de` (opcional) | | `sem_placa` |
 | `parar` | | | |
 | `posicionar` | `amostra` | | |
@@ -41,7 +45,7 @@ Versão 1 do protocolo. A interface inicia o motor como processo filho e convers
 | `abrirJanela` | `canal`, `posicao` (0 é o instrumento) | | `sem_janela`, `plugin_faltando` |
 | `fecharJanela` | `canal`, `posicao` | | |
 | `salvarEstado` | `canal`, `posicao`, `arquivo` | `mudou`: falso se for igual ao último salvo | `plugin_faltando` |
-| `medirLatencia` | `entrada` | `amostras`, `variacao` | `sinal_nao_achado` |
+| `medirLatencia` | `entrada` | `amostras`, `variacao` | `sinal_nao_achado`, `sem_placa` |
 | `exportar` | `arquivo`, `de`, `ate`, `bits`, `tempoReal` | `lufs`, `picoReal` | `disco_cheio`, `cancelado` |
 | `cancelar` | `alvo`: `id` do comando a cancelar | | |
 | `analisarNotas` | `arquivo`, `de`, `ate` | `notas`: lista de `{inicio, confianca}` | |
@@ -51,7 +55,11 @@ Versão 1 do protocolo. A interface inicia o motor como processo filho e convers
 
 `nivel` serve para arrastar um controle sem criar uma versão por milímetro. Ao soltar, a interface grava o valor no projeto e manda `aplicarProjeto`.
 
-Os comandos entram conforme as etapas: até `nivel` na 2, plugins na 3, `medirLatencia` na 4, `exportar` na 5, os dois do baixo na 6.
+`mapas` leva só os mapas que o projeto usa. Quem converte golpe em nota é o motor.
+
+`abrirPlaca` usa `latenciaMedida` se vier; se não, a que o driver informa. A resposta diz em `latencia` qual valor está valendo.
+
+Os comandos entram conforme as etapas: até `nivel` e mais `medirLatencia` na 2, plugins na 3, `exportar` na 5, os dois do baixo na 6.
 
 ## Eventos
 
@@ -60,7 +68,7 @@ Os comandos entram conforme as etapas: até `nivel` na 2, plugins na 3, `medirLa
 | `pronto` | `protocolo`, `versao` | uma vez, ao iniciar |
 | `posicao` | `amostra`, `tocando`, `gravando` | 30 vezes por segundo, só tocando ou gravando |
 | `medidores` | `canais`: `{id: [esq, dir]}`, `entradas`, `mestre` | 30 vezes por segundo, pico em dB desde o último |
-| `takePronto` | `canal`, `arquivo`, `corte`, `duracao`, `pico`, `cortou` | a gravação terminou, por qualquer motivo |
+| `takePronto` | `canal`, `arquivo`, `corte`, `duracao`, `pico`, `tetoEm` | a gravação terminou, por qualquer motivo |
 | `falhas` | `total`, `novas` | quando houver falha nova, no máximo 1 por segundo |
 | `placaSumiu` | `nome` | a placa parou de responder |
 | `placaVoltou` | `nome` | ela reapareceu; a interface pergunta se reabre |
@@ -68,7 +76,7 @@ Os comandos entram conforme as etapas: até `nivel` na 2, plugins na 3, `medirLa
 | `progresso` | `alvo`, `parte` (0 a 1) | exportar, procurar, analisar |
 | `erro` | `codigo`, `texto` | problema sem comando associado |
 
-Em `takePronto`, `corte` é a amostra do arquivo que corresponde à posição pedida em `gravar`, já com a latência compensada. O que vem antes é a contagem de entrada, guardada para não perder uma nota adiantada. `cortou` diz se o som bateu no teto.
+Em `takePronto`, `corte` é a amostra do arquivo que corresponde à posição pedida em `gravar`, já com a latência compensada. O que vem antes é a contagem de entrada, guardada para não perder uma nota adiantada. `tetoEm` é a amostra do arquivo em que o som bateu no teto pela primeira vez, ou `null`.
 
 ## Exemplos
 
@@ -78,7 +86,7 @@ Em `takePronto`, `corte` é a amostra do arquivo que corresponde à posição pe
 {"id":2,"cmd":"gravar","de":0,"contagem":1,"pistas":[{"canal":"c2","entrada":"2","arquivo":"C:/Musicas/Teste/audio/guitarra-001.wav"}]}
 {"re":2,"ok":true}
 {"ev":"posicao","amostra":-60000,"tocando":true,"gravando":true}
-{"ev":"takePronto","canal":"c2","arquivo":"C:/Musicas/Teste/audio/guitarra-001.wav","corte":121180,"duracao":601180,"pico":-9.4,"cortou":false}
+{"ev":"takePronto","canal":"c2","arquivo":"C:/Musicas/Teste/audio/guitarra-001.wav","corte":121180,"duracao":601180,"pico":-9.4,"tetoEm":null}
 {"id":3,"cmd":"abrirPlaca","nome":"Fast Track","taxa":96000,"bloco":256}
 {"re":3,"ok":false,"erro":{"codigo":"taxa_indisponivel","texto":"oferece 44100 e 48000"}}
 ```

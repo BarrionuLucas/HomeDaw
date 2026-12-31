@@ -10,7 +10,7 @@
 motor/
   CMakeLists.txt
   nucleo/    sem janela, testável em Linux
-  placa/     abrir placa, escada, placa falsa
+  placa/     abrir placa, escada, placa falsa (também usada pelo motor nos testes)
   plugins/   procurar e hospedar
   sonda/     janela e main
   testes/    testes e plugins falsos
@@ -29,7 +29,7 @@ Espaço de nomes `homedaw`. C++20. Nomes em português, sem acento no código.
 - JUCE 9.0.7 por `FetchContent`, como em `provas/viabilidade/CMakeLists.txt`.
 - Um alvo de console `testes`, com `juce_add_console_app`, que roda todos os `juce::UnitTest` com `juce::UnitTestRunner` e devolve código diferente de 0 se algum falhar. Registre no CTest.
 - As fontes de `nucleo/`, `placa/` e `plugins/` ficam em listas do CMake e são compiladas dentro de cada alvo.
-- Workflow com um trabalho em `ubuntu-latest`: instala os pacotes do `CLAUDE.md`, compila em Release e roda `ctest --output-on-failure`. Dispara em push nos branches `etapa-*` e à mão, e cancela a execução anterior do mesmo branch.
+- Workflow com um trabalho em `ubuntu-latest`: instala os pacotes do `CLAUDE.md`, compila em Release e roda `ctest --output-on-failure`. Dispara em push nos branches `etapa-*` e cancela a execução anterior do mesmo branch. O botão de disparo manual (`workflow_dispatch`) só aparece quando o arquivo já está na `main`.
 
 **Cuidado:** não crie biblioteca estática com módulos do JUCE ligados como `PUBLIC`. Eles são compilados de novo em cada alvo que os recebe e o resultado são símbolos duplicados. Por isso as listas de fontes.
 
@@ -50,13 +50,15 @@ class Sequenciador {
 public:
     void trocarNotas (std::unique_ptr<std::vector<Nota>>);   // thread principal; já ordenadas por inicio
     void bloco (int64_t inicio, int amostras, juce::MidiBuffer& saida) noexcept; // thread de áudio
+    void parar (juce::MidiBuffer& saida) noexcept; // thread de áudio: note-off do que está soando
 };
 ```
 
 - A troca de notas usa `nucleo/TrocaSemTrava.h`, que já está pronta e testada. Não reescreva.
 - `bloco` emite cada nota no deslocamento exato dentro do bloco. A nota que termina em outro bloco recebe o note-off lá. Ao parar ou pular de posição, emite note-off de tudo que ficou soando.
+- `juce::MidiBuffer::addEvent` pode alocar. Chame `ensureSize (4096)` em todo buffer de MIDI antes de o áudio começar, e limite a 512 eventos por bloco.
 - `LeitorDeMidi` lê `.mid` com `juce::MidiFile`, junta as trilhas e devolve `std::vector<Nota>` a 48 kHz.
-- Um groove embutido de 4 compassos a 96 BPM: bumbo nos tempos 1 e 3, caixa no 2 e no 4, chimbal em colcheias, crash no primeiro tempo.
+- Um groove embutido de 4 compassos a 96 BPM: bumbo nos tempos 1 e 3, caixa no 2 e no 4, chimbal em colcheias, crash no primeiro tempo. Cada nota dura uma semicolcheia (7.500 amostras).
 - `KitSimples`: som gerado, sem samples. 16 vozes criadas de antemão. Mapa General MIDI: bumbo (seno que cai de 110 para 48 Hz), caixa (ruído com um seno de 190 Hz), chimbal (ruído agudo curto; aberto dura mais e é cortado pelo fechado), tons, pratos.
 
 **Testes**
@@ -77,7 +79,7 @@ public:
 
 - WAV de 24 bits a 48 kHz, mono ou estéreo, com `AudioFormatWriter::ThreadedWriter` em uma `TimeSliceThread` própria e memória para 4 s.
 - `setFlushInterval (48000)`: o cabeçalho é regravado a cada segundo, e o arquivo fica legível mesmo se o programa morrer.
-- `comecar (arquivo, canais)`, `escrever (dados, amostras) noexcept` na thread de áudio, `terminar()` devolve duração, pico e se bateu no teto (3 amostras seguidas em 0 dBFS).
+- `comecar (arquivo, canais)`, `escrever (dados, amostras) noexcept` na thread de áudio, `terminar()` devolve duração, pico e `tetoEm`: a primeira amostra em que o som bateu no teto (3 seguidas em 0 dBFS), ou nada.
 - Se `write` devolver falso, a memória encheu: conte como falha e siga, sem parar a gravação.
 - Nunca sobrescrever: se o arquivo existe, erro.
 
@@ -100,7 +102,7 @@ public:
 
 Guarda também média, 99% e máximo do tempo de processamento, em uma tabela fixa, sem alocar.
 
-**Medidor.** Toca 5 pulsos com 500 ms de distância, cada um uma varredura de 200 a 8.000 Hz em 10 ms, a -12 dBFS. Grava a entrada e acha cada pulso por correlação. Devolve a mediana e a variação (maior menos menor), em amostras. Se a correlação for fraca, erro `sinal_nao_achado`.
+**Medidor.** Toca 5 pulsos com 500 ms de distância, cada um uma varredura de 200 a 8.000 Hz em 10 ms, a -12 dBFS. Grava a entrada e acha cada pulso por correlação. Devolve a mediana e a variação (maior menos menor), em amostras. Vale o pulso com correlação normalizada de 0,6 ou mais; com menos de 4 pulsos válidos, erro `sinal_nao_achado`.
 
 **Testes**
 
@@ -112,7 +114,7 @@ Guarda também média, 99% e máximo do tempo de processamento, em uma tabela fi
 
 ## 1.5 Placa de som, com a escada de caminhos [R]
 
-**Arquivos:** `placa/Placa.h/.cpp`, `placa/Escada.h/.cpp`, `testes/PlacaFalsa.h`
+**Arquivos:** `placa/Placa.h/.cpp`, `placa/Escada.h/.cpp`, `placa/PlacaFalsa.h/.cpp`
 
 **Faça**
 
@@ -125,7 +127,9 @@ Guarda também média, 99% e máximo do tempo de processamento, em uma tabela fi
 - Placa que some: `audioDeviceError`, `audioDeviceStopped` sem termos pedido ou 2 s sem chamada de áudio. Termine a gravação em andamento, feche, avise e procure a cada 2 s até ela voltar. Reabrir é decisão da pessoa.
 - Criar, abrir e fechar dispositivos só na thread principal. No ASIO, destrua o dispositivo anterior antes de criar outro.
 
-**Testes**, com `PlacaFalsa` (implementa `AudioIODevice` e chama o callback em uma thread própria):
+**`PlacaFalsa`** implementa `AudioIODeviceType` e `AudioIODevice`, chama o callback em uma thread própria e devolve a saída na entrada com um atraso escolhido. Fica em `placa/`, e não em `testes/`, porque o motor da etapa 2 também a usa.
+
+**Testes:**
 
 - ASIO recusa e exclusivo abre: escolhe o exclusivo e guarda o motivo do ASIO.
 - Placa só de 44.100: erro com as taxas.
@@ -151,7 +155,7 @@ Guarda também média, 99% e máximo do tempo de processamento, em uma tabela fi
 **Testes**
 
 - Acha e abre o `KitFalso` (copie de `provas/viabilidade/plugin`), com 16 saídas estéreo, e cada nota sai na saída certa.
-- O estado salvo volta igual em uma instância nova.
+- O estado salvo volta igual em uma instância nova. O `KitFalso` da prova não guarda nada: acrescente um número que ele devolva em `getStateInformation`.
 - `KitQueCai` derruba só o processo da procura, entra na lista de problemas, e a procura segue para o próximo.
 - Um plugin que dorme para sempre é encerrado no limite de tempo.
 
@@ -167,12 +171,14 @@ Uma janela só, de 900 por 680, em cinco blocos de cima para baixo:
 
 1. **Placa:** lista de placas, botão Abrir, e depois de aberta: caminho, taxa, bloco, latência informada. Medidor das duas entradas e da saída.
 2. **Falhas:** contador grande, botão Zerar, tempo decorrido.
-3. **Bateria:** escolha entre kit simples e plugin; Procurar plugins; Abrir janela; Tocar groove; Carregar `.mid`.
+3. **Bateria:** escolha entre kit simples e plugin; Procurar plugins; Abrir janela; Tocar groove; Carregar `.mid`; um medidor para cada saída estéreo do plugin, até 8.
 4. **Gravação:** entrada 1, 2 ou 1+2; Gravar por cima; Ouvir junto.
-5. **Testes:** Medir latência (5 vezes, reabrindo a placa), Teste de 10 minutos, Salvar relatório.
+5. **Testes:** Medir latência, Teste de 10 minutos, Salvar relatório.
 
 - Botão que não pode ser usado fica apagado, com uma frase curta dizendo o que falta.
 - A sonda não manda a entrada para a saída. Para se ouvir, use o monitor direto da placa. Isso evita microfonia.
+- **Medir latência** abre a placa 5 vezes. Cada abertura toca os 5 pulsos da 1.4 e dá uma mediana. O valor final é a mediana das 5, e a variação é a maior menos a menor delas.
+- Ao fechar, guarda placa, plugin e estado do plugin em `%APPDATA%/HomeDaw/sonda.xml`. Ao abrir, restaura.
 - "Ouvir junto" recua a gravação pela latência medida. Sem medição, usa a informada e avisa.
 - Ao fechar com gravação em andamento, termina o arquivo antes.
 
@@ -191,7 +197,10 @@ Salva em `Documentos/HomeDaw/relatorio-AAAA-MM-DD-HHMM.txt`:
 - latência informada, as 5 medidas, mediana e variação;
 - plugin: nome, versão, número de saídas, quantas vezes a janela abriu;
 - cada teste: duração, falhas, tempos de processamento;
-- uma linha final: **PASSOU** ou **NÃO PASSOU**, com o motivo.
+- uma linha final, com o motivo:
+  - **PASSOU:** ASIO ou exclusivo, 48 kHz, teste de 10 minutos sem falhas e variação de latência menor que 48 amostras.
+  - **PASSOU COM RESSALVA:** sem falhas, mas pelo caminho compartilhado ou sem medir a latência.
+  - **NÃO PASSOU:** qualquer falha no teste de 10 minutos, ou a placa não abriu.
 
 Sem nome de usuário nem caminho de pasta pessoal: o arquivo será mandado por mensagem.
 
@@ -201,12 +210,13 @@ Sem nome de usuário nem caminho de pasta pessoal: o arquivo será mandado por m
 
 ## 1.9 Pacote para Windows
 
-**Arquivos:** `.github/workflows/motor.yml`, `empacotar/sonda/LEIA-ME.txt`
+**Arquivos:** `.github/workflows/motor.yml`, `empacotar/sonda/LEIA-ME.txt`, `licencas/AVISOS.txt`
 
 - Trabalho em `windows-latest`: compila `sonda` e `testes` em Release x64, roda os testes e publica `HomeDaw-sonda.zip` como artefato.
 - `CMAKE_MSVC_RUNTIME_LIBRARY` com a biblioteca estática (`MultiThreaded$<$<CONFIG:Debug>:Debug>`). Sem isso, o programa pede um instalador da Microsoft no computador de quem testa.
 - O zip leva `HomeDaw-sonda.exe`, `LICENSE`, os avisos de terceiros e o `LEIA-ME.txt` com o roteiro abaixo.
-- Para mandar a um amigo, crie uma versão no GitHub com tag `sonda-0.1`, anexando também um zip do código-fonte com o JUCE dentro.
+- `licencas/AVISOS.txt`: nome, licença e endereço do JUCE (AGPLv3), do SDK do VST3 (MIT), do SDK do ASIO (GPLv3) e dos componentes de `JUCE.spdx.json` que entram nos módulos usados. A etapa 7 completa.
+- Para mandar a um amigo, o dono pede uma versão no GitHub: tag `sonda-0.1`, com o zip do programa e outro do código-fonte, com o JUCE dentro.
 
 ---
 

@@ -27,7 +27,7 @@
 - Nomes de parte (intro, verso, refrão) em uma faixa no alto. Servem para navegar e para o guia.
 - Repetir um trecho enquanto toca: arrastar na régua marca começo e fim.
 
-**Testes:** cada operação em função pura; a lista de notas enviada ao motor para um arranjo de exemplo confere com um arquivo esperado.
+**Testes:** cada operação em função pura; no motor, a `Partitura` de um arranjo de exemplo confere com um arquivo esperado.
 
 ## 3.4 Mapas de notas
 
@@ -42,7 +42,8 @@
 - No canal, escolher entre kit simples e um plugin da lista. `procurarPlugins`, `abrirJanela` e `salvarEstado` já estão no [contrato](../contrato.md).
 - Salvar o estado do plugin ao fechar a janela, ao salvar o projeto e ao trocar de plugin. Se `mudou` for falso, não crie arquivo novo.
 - Plugin faltando: o canal mostra o nome dele e "não está neste computador". Oferecer o kit simples só para ouvir, sem apagar os dados do plugin.
-- Na janela do Kontakt, explicar em uma linha como escolher o mapa e como criar saídas separadas, com link para o texto completo.
+- Mais de 3 quedas em 1 minuto: dizer qual foi o último plugin aberto e oferecer abrir o projeto sem ele, mantendo os dados.
+- Ao lado do botão de abrir o Kontakt, explicar em uma linha como escolher o mapa e como criar saídas separadas, com link para o texto completo.
 
 **Testes, com plugin falso:** estado salvo e reaberto; projeto com `uid` desconhecido abre, toca em silêncio, salva e mantém os dados iguais.
 

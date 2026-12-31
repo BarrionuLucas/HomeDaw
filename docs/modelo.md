@@ -8,6 +8,7 @@ O projeto é uma `data class` imutável em Kotlin, salva em `projeto.json` e env
 {
   "formato": 1,
   "nome": "Primeira música",
+  "tom": "Mi menor",
   "taxa": 48000,
   "andamentos": [{ "tique": 0, "bpm": 96.0, "compasso": [4, 4] }],
   "click": { "ligado": true, "db": -12.0, "contagem": 1 },
@@ -37,11 +38,15 @@ O projeto é uma `data class` imutável em Kotlin, salva em `projeto.json` e env
   ],
   "arranjo": [{ "id": "a1", "canal": "c1", "padrao": "p1", "compasso": 0, "repeticoes": 4 }],
   "clipes": [
-    { "id": "k1", "canal": "c2", "arquivo": "audio/guitarra-001.wav", "inicio": 0, "corte": 121180, "duracao": 480000, "db": 0.0, "fadeEntrada": 240, "fadeSaida": 240 }
+    { "id": "k1", "canal": "c2", "arquivo": "audio/guitarra-001.wav", "inicio": 0, "corte": 121180, "duracao": 480000, "db": 0.0, "fadeEntrada": 0, "fadeSaida": 0 }
   ],
   "guia": { "fase": "gravacao", "feitos": ["tom", "bpm"], "desligado": false }
 }
 ```
+
+`tom` é texto livre e pode ser vazio. Só serve ao guia.
+
+`fadeEntrada` e `fadeSaida` são os fades que a pessoa pediu. A emenda automática contra estalos é do motor e não aparece aqui (etapa 4).
 
 Um canal com plugin troca o `instrumento` por:
 
@@ -70,6 +75,8 @@ O projeto que não cumprir isto é recusado ao abrir, com a regra quebrada na me
 4. `fadeEntrada + fadeSaida <= duracao`.
 5. `bpm` de 30 a 300. `forca` de 1 a 127. `desvio` de -120 a 120 tiques. `pan` de -1 a 1.
 6. `passo` menor que `compassos * passosPorCompasso`.
+
+A regra 3 precisa do tamanho dos arquivos, então a função é `validar(projeto, tamanhos: Map<String, Long>)`, e quem lê o disco é a `Pasta`. Arquivo ausente do mapa pula a regra.
 
 Arquivo de áudio ou plugin que não existe **não** invalida o projeto: o canal toca em silêncio, a interface mostra o que falta, e salvar mantém os dados como estavam.
 
@@ -102,5 +109,7 @@ MinhaMusica/
 ## Bateria
 
 A grade guarda a **peça**, e o mapa converte em nota. Peças: `bumbo`, `caixa`, `aro`, `rimshot`, `chimbal-fechado`, `chimbal-aberto`, `chimbal-pedal`, `tom-1`, `tom-2`, `tom-3`, `crash-1`, `crash-2`, `ride`, `ride-cupula`, `china`, `splash`. Uma nota sem peça no mapa vira `nota-NN` e continua tocando.
+
+Cada golpe dura um passo. Golpe que cairia antes do começo da música, por causa do `desvio`, vai para a amostra 0.
 
 Mapas em `app/recursos/mapas/`. Notas de cada um em [notas técnicas](notas-tecnicas.md).

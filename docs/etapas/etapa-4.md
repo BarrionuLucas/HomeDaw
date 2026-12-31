@@ -31,7 +31,7 @@
 
 | Função | O que faz |
 |---|---|
-| `dividir(p, canais, em)` | Clipe que passa por `em` vira dois. O segundo tem `corte` maior. O fade antigo fica nas pontas de fora; na divisão entram fades de 240 amostras. |
+| `dividir(p, canais, em)` | Clipe que passa por `em` vira dois. O segundo tem `corte` maior. O fade antigo fica nas pontas de fora, e a divisão não cria fade: os dois pedaços continuam um no outro. |
 | `apagar(p, sel)` | Remove só o que está dentro. Clipe que atravessa é aparado, ou dividido se a seleção estiver no meio. O espaço fica vazio. |
 | `copiar(p, sel): Copiado` | Não muda o projeto. Clipe que atravessa a seleção entra aparado. |
 | `cortar(p, sel)` | `copiar` e depois `apagar`, em uma versão só do histórico. |
@@ -59,15 +59,20 @@ Regras: posição nunca negativa; clipe com menos de 64 amostras é descartado; 
 
 ## 4.5 Fades e emendas no motor [R]
 
-- `LeitorDeClipes` aplica fade de potência constante nas bordas. Dois clipes encostados no mesmo canal, com fades de 240 amostras, não podem estalar.
-- Todo começo e fim de clipe tem ao menos 240 amostras de fade, exceto se a pessoa zerar de propósito.
+A emenda automática é do motor. Não fica no projeto, e a pessoa não precisa pensar nela. Para cada borda de clipe:
 
-**Testes:** seno contínuo dividido em 20 pontos e remontado não tem salto maior que o do original; colar um trecho sobre outro não estala.
+1. **Continuação:** o vizinho é do mesmo arquivo e começa exatamente onde este termina, na linha do tempo e no arquivo. Não faça nada. É o caso de um clipe só dividido, e o som tem de sair idêntico ao original.
+2. **Vizinho diferente encostado:** cruze os dois por 240 amostras. O que termina continua tocando 240 amostras além do fim, se o arquivo tiver, enquanto o outro sobe. Sem essa sobreposição haveria um buraco de volume na emenda.
+3. **Borda solta, ou arquivo sem sobra:** fade de 240 amostras para dentro do clipe.
+
+`fadeEntrada` e `fadeSaida`, pedidos pela pessoa, somam a isso e são de potência constante.
+
+**Testes:** seno dividido em 20 pontos sai idêntico, amostra por amostra; colar um trecho sobre outro não tem salto maior que 1,5 vez o do original; em dois trechos do mesmo ruído encostados, o volume na emenda não cai mais que 1 dB.
 
 ## 4.6 Perfil de latência por placa
 
-- `medirLatencia` pela interface, com um passo a passo do cabo e aviso para abaixar o volume antes.
-- Perfil guardado por nome da placa, caminho, taxa e bloco. Mudou um deles, pede nova medição e usa a informada até lá.
+- A medição e o perfil já existem desde a etapa 2. Aqui, se mudar placa, caminho, taxa ou bloco, o app avisa que falta medir e usa a latência informada até lá.
+- Tela com os perfis salvos, a data de cada medição e um botão para medir de novo.
 - Ajuste manual em milissegundos, para quem não tem o cabo.
 
 ## 4.7 Placa que some durante a gravação [R]

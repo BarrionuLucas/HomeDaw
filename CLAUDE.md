@@ -38,13 +38,13 @@ DAW pessoal para Windows 10 e 11, sem fins comerciais, em AGPLv3. Interface em K
 
 O dono do projeto pediu esta divisão: **o Sonnet conduz, e o Opus revisa ou assume o que for arriscado.**
 
-1. Abra `TAREFAS.md` e pegue a primeira tarefa sem marca. Uma por vez, na ordem.
+1. Abra `TAREFAS.md` e pegue a primeira tarefa sem marca. Uma por vez, na ordem. O branch da etapa sai da `main`, e enviar (push) os branches `etapa-*` está liberado.
 2. Leia a especificação inteira dela e os arquivos citados antes de escrever código.
 3. Escreva os testes pedidos junto com o código. Não troque um teste para fazê-lo passar.
 4. Rode todos os testes, não só os novos.
 5. Tarefa com **[R]**: antes do commit, chame o agente `revisor` com o diff e corrija o que ele apontar.
 6. Marque a tarefa em `TAREFAS.md` e faça um commit só com ela.
-7. No fim da etapa, pare e entregue ao dono o roteiro de teste de aceite. Não comece a próxima sem a aprovação dele.
+7. No fim da etapa, pare e entregue ao dono o roteiro de teste de aceite. Juntar na `main`, criar tag ou publicar versão, só quando ele pedir.
 
 **Chame o agente `motor` (Opus)** quando o mesmo teste falhar duas vezes depois de correções diferentes, quando a tarefa só couber quebrando uma regra acima ou quando a especificação contrariar o que o JUCE faz de verdade. Mande a tarefa, o que já tentou e o erro.
 
@@ -59,7 +59,7 @@ O motor compila e é testado em Linux, com placa e plugins de mentira. O program
 Pacotes para o JUCE no Ubuntu, depois de `apt-get update`:
 
 ```
-libasound2-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev libxext-dev libgl-dev libxi-dev libxtst-dev
+libfreetype-dev libfontconfig1-dev libx11-dev libasound2-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev libxext-dev libgl-dev libxi-dev libxtst-dev xvfb
 ```
 
 A interface precisa do Maven Central (`repo.maven.apache.org`). No ambiente do Claude ele fica bloqueado até o dono liberar o domínio nas configurações de rede. Sem ele, compile a interface pelo GitHub Actions.
