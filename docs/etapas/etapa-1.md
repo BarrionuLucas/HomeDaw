@@ -122,7 +122,7 @@ Guarda também média, 99% e máximo do tempo de processamento, em uma tabela fi
 - Tipos no Windows, com `JUCE_ASIO=1`: `createAudioIODeviceType_ASIO()`, `createAudioIODeviceType_WASAPI (WASAPIDeviceMode::exclusive)` e `(WASAPIDeviceMode::shared)`. Em Linux, só a placa falsa.
 - `listar()`: para cada tipo, `scanForDevices()` e os nomes. No ASIO, um nome é entrada e saída. No WASAPI, entrada e saída têm nomes diferentes, como "Microfone (Fast Track)" e "Alto-falantes (Fast Track)": case os dois pelo texto do último parêntese, sem contar o número que o Windows ou o JUCE põem no nome ("2- Fast Track", " (2)"). Sem par, liste separados e deixe a pessoa escolher.
 - `abrir (pedido)`: tenta ASIO, exclusivo e compartilhado, nessa ordem, ou só o caminho pedido. Guarda o motivo de cada recusa, porque vai para o relatório. Se a pessoa pediu uma entrada, só vale um caminho que a tenha. Um driver ASIO que não inicia recusa com o erro dele, não por causa da taxa. No exclusivo, se um bloco der erro, tente os dois seguintes.
-- Taxa: 48.000 precisa estar em `getAvailableSampleRates()`. Se não, erro com a lista do que a placa oferece.
+- Taxa: 48.000. No ASIO, precisa estar em `getAvailableSampleRates()`. No WASAPI a lista é incompleta (ver notas técnicas): tente abrir assim mesmo, e só depois recuse, com a lista do que a placa oferece. No compartilhado o Windows converte a taxa, então uma recusa ali não é por causa dela.
 - Bloco: o menor de `getAvailableBufferSizes()` que seja maior ou igual ao pedido; se não houver, o maior.
 - Placa que some: o Windows nem sempre avisa (ver [notas técnicas](../notas-tecnicas.md)), então há vários sinais:
   - `audioDeviceError`;

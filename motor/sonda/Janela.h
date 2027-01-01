@@ -78,6 +78,7 @@ private:
     void listarPlacas();
     Pedido pedido() const;
     void abrirPlaca();
+    void mostrarPorQueNaoAbriu (const juce::String& resumo, const juce::StringArray& motivos);
     void escolherInstrumento();
     void preencherInstrumentos();
     void carregarPlugin (const juce::PluginDescription& descricao, const juce::MemoryBlock& estado);
@@ -145,6 +146,7 @@ private:
     std::array<Medidor, Som::medidoresDoPlugin> medidoresDoPlugin;
 
     std::unique_ptr<juce::FileChooser> escolhaDeArquivo;
+    juce::ScopedMessageBox caixaDeAviso; // fecha junto com a janela
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Janela)
 };

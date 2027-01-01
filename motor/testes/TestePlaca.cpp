@@ -629,14 +629,70 @@ struct TestePlaca final : public juce::UnitTest
 
         Avisos avisos;
         Cliente cliente;
-        Placa placa (escada (so44, so44), avisos);
+        std::vector<TipoNoCaminho> semConversao; // no compartilhado o Windows converte a taxa
+        semConversao.push_back ({ Caminho::asio, tipo ("ASIO", { so44 }) });
+        semConversao.push_back ({ Caminho::exclusivo, tipo ("exclusivo", { so44 }) });
+        Placa placa (std::move (semConversao), avisos);
         Pedido pedido;
         pedido.nome = "Placa";
 
         expectEquals (placa.abrir (pedido, cliente).getErrorMessage(), juce::String ("taxa_indisponivel"));
-        expectEquals ((int) placa.tentativas().size(), 3);
+        expectEquals ((int) placa.tentativas().size(), 2);
         expect (placa.tentativas()[0].motivo.contains ("44100"));
-        expect (placa.tentativas()[0].motivo.startsWith (juce::String::fromUTF8 ("não oferece 48000 Hz")));
+
+        for (const auto& t : placa.tentativas())
+            expect (t.motivo.startsWith (juce::String::fromUTF8 ("não oferece 48000 Hz")));
+
+        expect (placa.tentativas()[1].motivo.contains (juce::String::fromUTF8 ("Reprodução e em Gravação")));
+
+        beginTest ("o compartilhado que nao abre nao e por causa da taxa");
+
+        auto ocupada = so44;
+        ocupada.erroAoAbrir = "ocupada";
+        std::vector<TipoNoCaminho> tres;
+        tres.push_back ({ Caminho::exclusivo, tipo ("exclusivo", { so44 }) });
+        tres.push_back ({ Caminho::compartilhado, tipo ("compartilhado", { ocupada }) });
+        Placa presa (std::move (tres), avisos);
+        expectEquals (presa.abrir (pedido, cliente).getErrorMessage(), juce::String ("placa_ocupada"));
+        expectEquals ((int) presa.tentativas().size(), 2);
+        expect (presa.tentativas()[1].motivo.startsWith ("ocupada"));
+        expect (presa.tentativas()[1].motivo.contains ("microfone"));
+
+        beginTest ("ASIO e exclusivo recusam a taxa e o compartilhado abre com a conversao");
+
+        auto convertida = so44;
+        convertida.taxasSemListar = { 48000.0 };
+        std::vector<TipoNoCaminho> comoNoWindows;
+        comoNoWindows.push_back ({ Caminho::asio, tipo ("ASIO", { so44 }) });
+        comoNoWindows.push_back ({ Caminho::exclusivo, tipo ("exclusivo", { so44 }) });
+        comoNoWindows.push_back ({ Caminho::compartilhado, tipo ("compartilhado", { convertida }) });
+        Placa convertendo (std::move (comoNoWindows), avisos);
+        expect (convertendo.abrir (pedido, cliente).wasOk());
+        expect (convertendo.aberta().has_value() && convertendo.aberta()->caminho == Caminho::compartilhado);
+        expectEquals ((int) convertendo.tentativas().size(), 3);
+        expect (convertendo.tentativas()[2].motivo.isEmpty());
+
+        beginTest ("no WASAPI, abre a 48000 mesmo sem a taxa na lista");
+
+        auto semListar = so44;
+        semListar.taxasSemListar = { 48000.0 };
+
+        for (const auto caminho : { Caminho::exclusivo, Caminho::compartilhado })
+        {
+            std::vector<TipoNoCaminho> windows;
+            windows.push_back ({ caminho, tipo ("WASAPI", { semListar }) });
+            Placa wasapi (std::move (windows), avisos);
+            expect (wasapi.abrir (pedido, cliente).wasOk());
+            expect (wasapi.aberta().has_value() && wasapi.aberta()->caminho == caminho);
+            expect (wasapi.aberta().has_value() && std::abs (wasapi.aberta()->taxa - taxaDoProjeto) < 1.0);
+        }
+
+        beginTest ("no ASIO a lista de taxas vale");
+
+        std::vector<TipoNoCaminho> soAsio;
+        soAsio.push_back ({ Caminho::asio, tipo ("ASIO", { semListar }) });
+        Placa asio (std::move (soAsio), avisos);
+        expectEquals (asio.abrir (pedido, cliente).getErrorMessage(), juce::String ("taxa_indisponivel"));
 
         beginTest ("pedido de 256 numa placa de 160, 480 e 960 abre com 480");
 

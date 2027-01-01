@@ -11,6 +11,7 @@ Marcas: **[código]** lido no JUCE, **[oficial]** página do fabricante ou autor
 - Trocar o tipo de driver pelo `AudioDeviceManager` pausa 1,5 s. [código]
 - No exclusivo, entrada e saída com tamanhos de bloco diferentes dão erro. [código]
 - No exclusivo, abrir pode falhar com "buffer size mismatch": tentar o bloco seguinte. [código]
+- No WASAPI, `getAvailableSampleRates()` não diz tudo o que abre. No compartilhado, lista só a taxa do Windows, mas o JUCE abre em outra com a conversão do Windows (`AUTOCONVERTPCM`). No exclusivo, testa as outras taxas só com o formato da taxa atual, e o `open()` testa todos. [código]
 - Os tipos ASIO e WASAPI do JUCE nunca chamam `audioDeviceError`. [código]
 - Sem o cabo, o WASAPI pode não parar nada: no exclusivo o callback passa a vir uma vez por segundo, e no compartilhado dispara sem esperar. Por isso a `Placa` olha também a lista do Windows, o ritmo e o silêncio. [código]
 - O driver ASIO continua na lista sem o aparelho. O construtor não reclama: o objeto nasce sem taxas, e o erro sai no `open()`. [código]

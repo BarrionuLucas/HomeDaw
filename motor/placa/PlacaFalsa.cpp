@@ -128,6 +128,9 @@ juce::String PlacaFalsa::open (const juce::BigInteger& entradas, const juce::Big
     if (estado->aparelho.blocosRecusados.contains (novoBloco))
         return "bloco recusado";
 
+    if (! estado->aparelho.taxas.contains (novaTaxa) && ! estado->aparelho.taxasSemListar.contains (novaTaxa))
+        return "taxa recusada";
+
     canaisDeEntrada = entradas;
     canaisDeSaida = saidas;
     taxa = novaTaxa;

@@ -17,6 +17,7 @@ struct AparelhoFalso
     juce::String saida;
     juce::String entrada;
     juce::Array<double> taxas { 44100.0, 48000.0 };
+    juce::Array<double> taxasSemListar; // o open() aceita sem listar, como o WASAPI pode fazer
     juce::Array<int> blocos { 64, 128, 256, 512 };
     juce::String erroAoAbrir;
     juce::String naoInicia;           // como um driver ASIO sem o aparelho: vazio, e o open() diz por que

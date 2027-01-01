@@ -435,17 +435,43 @@ void Janela::abrirPlaca()
     if (aberta.failed())
     {
         juce::String motivos;
+        juce::StringArray porLinha;
 
         for (const auto& t : tentativas)
+        {
             motivos << nomeDoCaminho (t.caminho) << ": " << t.motivo << "   ";
+            porLinha.add (nomeDoCaminho (t.caminho) + " (" + t.nome + "): " + t.motivo);
+        }
 
         avisoDaPlaca.setText (u ("não abriu (") + explicar (aberta.getErrorMessage()) + ")  " + motivos,
                               juce::dontSendNotification);
+
+        // O aviso de uma linha corta o texto; a caixa mostra tudo.
+        mostrarPorQueNaoAbriu (explicar (aberta.getErrorMessage()), porLinha);
     }
 
     ultimaAberta = placa.aberta();
     falhasDesde = juce::Time::getMillisecondCounter();
     atualizarTela();
+}
+
+void Janela::mostrarPorQueNaoAbriu (const juce::String& resumo, const juce::StringArray& motivos)
+{
+    auto caixa = juce::MessageBoxOptions()
+                     .withIconType (juce::MessageBoxIconType::WarningIcon)
+                     .withTitle (u ("A placa não abriu"))
+                     .withMessage (escolhaPlaca.getText() + ": " + resumo + "\n\n" + motivos.joinIntoString ("\n\n"))
+                     .withAssociatedComponent (this);
+
+   #if JUCE_WINDOWS
+    caixa = caixa.withButton (u ("Abrir o som do Windows"), 1);
+   #endif
+
+    caixaDeAviso = juce::AlertWindow::showScopedAsync (caixa.withButton ("Fechar", 0), [] (int botao)
+    {
+        if (botao == 1)
+            juce::Process::openDocument ("control.exe", "mmsys.cpl");
+    });
 }
 
 void Janela::preencherInstrumentos()

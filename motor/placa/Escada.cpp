@@ -192,6 +192,11 @@ juce::String listar (const juce::Array<double>& taxas)
     return textos.joinIntoString (", ");
 }
 
+juce::String semTaxaDoProjeto (const juce::Array<double>& taxas)
+{
+    return texto ("não oferece 48000 Hz; taxas: ") + listar (taxas);
+}
+
 /** O bloco a tentar. No exclusivo, um bloco pode falhar e um maior abrir. */
 juce::Array<int> blocosATentar (const juce::Array<int>& oferecidos, int pedido, Caminho caminho)
 {
@@ -383,17 +388,17 @@ Subida abrirPelaEscada (std::vector<TipoNoCaminho>& tipos, const Pedido& pedido)
             aparelho->close();
             soPorTaxa = soPorEntrada = false;
         }
-        else if (! taxas.contains (taxaDoProjeto))
+        // No WASAPI a lista de taxas do JUCE não é completa: no compartilhado ele lista só a
+        // taxa do Windows, mas abre em outra com a conversão do próprio Windows, e no exclusivo
+        // testa as outras só com o formato da taxa atual. Lá vale tentar antes de recusar.
+        else if (! taxas.contains (taxaDoProjeto) && nome.caminho == Caminho::asio)
         {
-            tentativa.motivo = texto ("não oferece 48000 Hz; taxas: ") + listar (taxas);
-
-            if (nome.caminho != Caminho::asio)
-                tentativa.motivo << texto (". Mude para 48000 Hz nas configurações de som do Windows");
-
+            tentativa.motivo = semTaxaDoProjeto (taxas);
             soPorEntrada = false;
         }
         else
         {
+            const auto listada = taxas.contains (taxaDoProjeto);
             soPorEntrada = false;
             bool abriu = false;
 
@@ -406,7 +411,9 @@ Subida abrirPelaEscada (std::vector<TipoNoCaminho>& tipos, const Pedido& pedido)
                 if (erro.isNotEmpty())
                 {
                     tentativa.motivo = erro;
-                    soPorTaxa = false;
+                    // Fora da lista, a taxa só pode ser a causa no exclusivo: no compartilhado o
+                    // Windows converte, e a recusa é por outro motivo.
+                    soPorTaxa = soPorTaxa && ! listada && nome.caminho == Caminho::exclusivo;
                     continue;
                 }
 
@@ -448,6 +455,14 @@ Subida abrirPelaEscada (std::vector<TipoNoCaminho>& tipos, const Pedido& pedido)
                 subida.placa = std::move (aparelho);
                 return subida;
             }
+
+            if (nome.caminho == Caminho::compartilhado)
+                tentativa.motivo << texto (". Feche outros programas que usem a placa e veja se o Windows "
+                                           "libera o microfone");
+            else if (! listada)
+                tentativa.motivo = semTaxaDoProjeto (taxas)
+                                   + texto (". Mude para 48000 Hz em Reprodução e em Gravação, no som do Windows")
+                                   + " (ao tentar mesmo assim: " + tentativa.motivo + ")";
         }
 
         // O aparelho e destruido antes do proximo degrau (o ASIO exige).
